@@ -2,7 +2,11 @@
   "name": "Amiral Battı (CPU)",
   "build": {
     "dockerfile": "Dockerfile",
-    "context": ".."
+    "context": "..",
+    "args": {
+      "TORCH_VERSION": "2.12.1+cpu",
+      "TORCH_INDEX_URL": "https://download.pytorch.org/whl/cpu"
+    }
   },
   "remoteUser": "vscode",
   "customizations": {

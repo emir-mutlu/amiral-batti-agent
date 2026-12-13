@@ -2,7 +2,11 @@
   "name": "Amiral Battı (GPU)",
   "build": {
     "dockerfile": "../Dockerfile",
-    "context": "../.."
+    "context": "../..",
+    "args": {
+      "TORCH_VERSION": "2.12.1+cu130",
+      "TORCH_INDEX_URL": "https://download.pytorch.org/whl/cu130"
+    }
   },
   "runArgs": ["--gpus", "all"],
   "remoteUser": "vscode",

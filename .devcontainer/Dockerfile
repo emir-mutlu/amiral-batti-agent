@@ -22,3 +22,8 @@ RUN groupadd --gid "${USER_GID}" vscode \
 ENV PATH="/opt/venv/bin:${PATH}"
 WORKDIR /workspaces
 USER vscode
+
+ARG TORCH_VERSION=2.12.1+cpu
+ARG TORCH_INDEX_URL=https://download.pytorch.org/whl/cpu
+RUN "${VIRTUAL_ENV}/bin/python" -m pip install --no-cache-dir \
+    --index-url "${TORCH_INDEX_URL}" "torch==${TORCH_VERSION}"

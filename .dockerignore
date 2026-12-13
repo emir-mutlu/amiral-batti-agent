@@ -1,0 +1,3 @@
+# The project workspace is mounted at runtime. The build needs only the Dockerfile.
+*
+!.devcontainer/Dockerfile

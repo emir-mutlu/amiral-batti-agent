@@ -1,0 +1,21 @@
+{
+  "name": "Amiral Battı (CPU)",
+  "build": {
+    "dockerfile": "Dockerfile",
+    "context": ".."
+  },
+  "remoteUser": "vscode",
+  "customizations": {
+    "vscode": {
+      "extensions": ["ms-python.python", "ms-python.vscode-pylance"],
+      "settings": {
+        "python.defaultInterpreterPath": "/opt/venv/bin/python"
+      }
+    }
+  },
+  "forwardPorts": [8501],
+  "portsAttributes": {
+    "8501": {"label": "Amiral Battı Streamlit", "onAutoForward": "notify"}
+  },
+  "postCreateCommand": ["/opt/venv/bin/python", "-m", "pip", "install", "-e", ".[dev,app,plots]"]
+}

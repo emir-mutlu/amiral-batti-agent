@@ -1,0 +1,149 @@
+"""Store experience transitions in fixed-capacity CPU tensors."""
+
+from __future__ import annotations
+
+from dataclasses import InitVar, dataclass
+from random import Random
+
+import torch
+
+
+def _require_cpu_tensor(value: torch.Tensor, shape: tuple[int, ...], dtype: torch.dtype, name: str) -> None:
+    if (not isinstance(value, torch.Tensor) or value.shape != shape or value.dtype != dtype
+            or value.device.type != "cpu" or value.layout != torch.strided):
+        raise ValueError(f"{name} CPU üzerinde {dtype} tipinde ve {shape} şeklinde olmalıdır.")
+
+
+@dataclass(frozen=True)
+class Transition:
+    """A public record of the observations and outcome of one shot."""
+
+    state: torch.Tensor
+    action: int
+    reward: float
+    next_state: torch.Tensor
+    terminated: bool
+    truncated: bool
+    next_mask: torch.Tensor
+    action_mask: InitVar[torch.Tensor]
+
+    def __post_init__(self, action_mask: torch.Tensor) -> None:
+        if not isinstance(action_mask, torch.Tensor) or action_mask.ndim != 1:
+            raise ValueError("Güncel eylem maskesi bir boyutlu bir tensör olmalıdır.")
+        mask_shape = (action_mask.numel(),)
+        _require_cpu_tensor(action_mask, mask_shape, torch.bool, "action_mask")
+        _require_cpu_tensor(self.next_mask, mask_shape, torch.bool, "next_mask")
+        if type(self.action) is not int or not 0 <= self.action < mask_shape[0]:
+            raise ValueError("Eylem maske aralığında bir Python int olmalıdır.")
+        if not action_mask[self.action].item():
+            raise ValueError("Seçilen eylem güncel maskede yasal olmalıdır.")
+        limit = torch.finfo(torch.float32).max
+        if type(self.reward) is not float or not -limit <= self.reward <= limit:
+            raise ValueError("Ödül float32 aralığında sonlu bir Python float olmalıdır.")
+        if type(self.terminated) is not bool or type(self.truncated) is not bool:
+            raise ValueError("Bitiş bayrakları bool olmalıdır.")
+
+
+@dataclass(frozen=True)
+class Batch:
+    """A batch of transitions with all tensors on the same device."""
+
+    states: torch.Tensor
+    actions: torch.Tensor
+    rewards: torch.Tensor
+    next_states: torch.Tensor
+    terminated: torch.Tensor
+    truncated: torch.Tensor
+    next_masks: torch.Tensor
+
+    def __post_init__(self) -> None:
+        if self.states.ndim != 2 or self.next_masks.ndim != 2:
+            raise ValueError("Batch özellikleri [B, D], sonraki maskeler [B, A] olmalıdır.")
+        batch_size, input_dim = self.states.shape
+        num_actions = self.next_masks.shape[1]
+        fields = (
+            (self.states, (batch_size, input_dim), torch.float32),
+            (self.next_states, (batch_size, input_dim), torch.float32),
+            (self.actions, (batch_size,), torch.int64),
+            (self.rewards, (batch_size,), torch.float32),
+            (self.terminated, (batch_size,), torch.bool),
+            (self.truncated, (batch_size,), torch.bool),
+            (self.next_masks, (batch_size, num_actions), torch.bool),
+        )
+        for value, shape, dtype in fields:
+            if value.shape != shape or value.dtype != dtype or value.device != self.states.device:
+                raise ValueError("Batch tensörlerinin şekli, tipi ve cihazı sözleşmeyle eşleşmelidir.")
+
+    def to(self, device: str | torch.device) -> Batch:
+        """Move the batch tensors to a device while preserving their dtypes."""
+        return Batch(
+            states=self.states.to(device),
+            actions=self.actions.to(device),
+            rewards=self.rewards.to(device),
+            next_states=self.next_states.to(device),
+            terminated=self.terminated.to(device),
+            truncated=self.truncated.to(device),
+            next_masks=self.next_masks.to(device),
+        )
+
+
+class ReplayBuffer:
+    """Overwrite the oldest transition when full and return independent samples."""
+
+    def __init__(self, capacity: int, input_dim: int, num_actions: int, *, rng: Random):
+        if any(type(size) is not int or size <= 0 for size in (capacity, input_dim, num_actions)):
+            raise ValueError("Kapasite, girdi boyutu ve eylem sayısı pozitif tam sayılar olmalıdır.")
+        self._capacity = capacity
+        self._input_dim = input_dim
+        self._num_actions = num_actions
+        self._rng = rng
+        self._size = 0
+        self._cursor = 0
+        self._states = torch.empty((capacity, input_dim), dtype=torch.float32, device="cpu")
+        self._actions = torch.empty(capacity, dtype=torch.int64, device="cpu")
+        self._rewards = torch.empty(capacity, dtype=torch.float32, device="cpu")
+        self._next_states = torch.empty_like(self._states)
+        self._terminated = torch.empty(capacity, dtype=torch.bool, device="cpu")
+        self._truncated = torch.empty_like(self._terminated)
+        self._next_masks = torch.empty((capacity, num_actions), dtype=torch.bool, device="cpu")
+
+    def __len__(self) -> int:
+        return self._size
+
+    def push(self, transition: Transition) -> None:
+        """Copy the tensors into a buffer-owned slot."""
+        if not isinstance(transition, Transition):
+            raise TypeError("Tampona bir Transition verilmelidir.")
+        _require_cpu_tensor(transition.state, (self._input_dim,), torch.float32, "state")
+        _require_cpu_tensor(transition.next_state, (self._input_dim,), torch.float32, "next_state")
+        _require_cpu_tensor(transition.next_mask, (self._num_actions,), torch.bool, "next_mask")
+        if not 0 <= transition.action < self._num_actions:
+            raise ValueError("Eylem replay tamponunun aralığında olmalıdır.")
+
+        slot = self._cursor
+        self._states[slot].copy_(transition.state.detach())
+        self._actions[slot] = transition.action
+        self._rewards[slot] = transition.reward
+        self._next_states[slot].copy_(transition.next_state.detach())
+        self._terminated[slot] = transition.terminated
+        self._truncated[slot] = transition.truncated
+        self._next_masks[slot].copy_(transition.next_mask)
+        self._cursor = (slot + 1) % self._capacity
+        self._size = min(self._size + 1, self._capacity)
+
+    def sample(self, batch_size: int) -> Batch:
+        """Sample occupied slots without replacement and return new CPU tensors."""
+        if type(batch_size) is not int or not 1 <= batch_size <= self._size:
+            raise ValueError(f"Batch boyutu 1 ile kayıt sayısı ({self._size}) arasında olmalıdır.")
+
+        slots = self._rng.sample(range(self._size), batch_size)
+        indices = torch.tensor(slots, dtype=torch.int64, device="cpu")
+        return Batch(
+            states=self._states[indices],
+            actions=self._actions[indices],
+            rewards=self._rewards[indices],
+            next_states=self._next_states[indices],
+            terminated=self._terminated[indices],
+            truncated=self._truncated[indices],
+            next_masks=self._next_masks[indices],
+        )

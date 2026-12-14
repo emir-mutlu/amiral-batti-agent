@@ -78,5 +78,5 @@ class BattleshipEnv:
     def _public_info(observation: Observation) -> dict[str, int]:
         return {
             "shots": observation.num_shots,
-            "remaining_ship_count": len(observation.remaining_ship_lengths),
+            "remaining_ship_count": len(observation.ship_lengths) - len(observation.sunk_ships),
         }

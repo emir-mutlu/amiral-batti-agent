@@ -1,0 +1,3 @@
+device,pytorch,repetitions,warmup_env_steps,measured_env_steps,optimizer_steps,threads,median_seconds,median_env_steps_per_second,median_optimizer_steps_per_second
+cpu,2.12.1+cpu,3,1000,8000,1873,4,5.183801260005566,1543.2690411421,361.31786425739415
+cuda:0,2.12.1+cu130,3,1000,8000,1873,4,13.60840253099741,587.8720872473817,137.63555242679325

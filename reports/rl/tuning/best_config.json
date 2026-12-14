@@ -1,0 +1,47 @@
+{
+  "hyperparameters": {
+    "board_size": "6x6",
+    "episodes": 30000,
+    "device": "cpu",
+    "learning_rate": 0.0005,
+    "gamma": 1.0,
+    "batch_size": 64,
+    "replay_capacity": 20000,
+    "replay_warmup": 512,
+    "train_every": 4,
+    "epsilon_start": 1.0,
+    "epsilon_end": 0.05,
+    "epsilon_decay_steps": 20000,
+    "target_sync_interval": 100,
+    "max_shots": null,
+    "max_env_steps": 30000,
+    "seed": 2026,
+    "eval_seed": 9126,
+    "test_seed": 14226,
+    "eval_episodes": 100,
+    "eval_every": 100,
+    "eval_every_steps": 3000,
+    "early_stopping_patience": 0,
+    "max_grad_norm": null
+  },
+  "validation": {
+    "learning_rate": 0.0005,
+    "batch_size": 64,
+    "runs": 3,
+    "completion_rate": 1.0,
+    "std_completion_rate": 0.0,
+    "mean_shots": 27.786666666666665,
+    "std_mean_shots": 0.41063636251825264,
+    "representative_run": "artifacts/rl/tune-20261214T053229Z-e619magy/grid-20261214T053403Z-wff9yals",
+    "representative_seed": 2026
+  },
+  "seeds": [
+    2026
+  ],
+  "repeat_seeds": [
+    2027,
+    2028
+  ],
+  "validation_every_steps": 3000,
+  "requested_device": "cpu"
+}

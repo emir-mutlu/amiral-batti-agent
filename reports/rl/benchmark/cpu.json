@@ -1,0 +1,73 @@
+{
+  "training": {
+    "board_size": "6x6",
+    "episodes": 8000,
+    "device": "cpu",
+    "learning_rate": 0.001,
+    "gamma": 1.0,
+    "batch_size": 64,
+    "replay_capacity": 20000,
+    "replay_warmup": 512,
+    "train_every": 4,
+    "epsilon_start": 1.0,
+    "epsilon_end": 0.05,
+    "epsilon_decay_steps": 20000,
+    "target_sync_interval": 100,
+    "max_shots": null,
+    "max_env_steps": 8000,
+    "seed": 2026,
+    "eval_seed": 9126,
+    "test_seed": 14226,
+    "eval_episodes": 100,
+    "eval_every": 100,
+    "eval_every_steps": null,
+    "early_stopping_patience": 0,
+    "max_grad_norm": null
+  },
+  "device": "cpu",
+  "model_dimensions": [
+    150,
+    36
+  ],
+  "python": "3.12.16",
+  "torch": "2.12.1+cpu",
+  "git_revision": "922847b4baa5fe9392f484dac3685b25a93218c7",
+  "git_dirty": true,
+  "threads": 4,
+  "warmup_env_steps": 1000,
+  "repeats": [
+    {
+      "seconds": 5.370276179004577,
+      "env_steps": 8000,
+      "optimizer_steps": 1873,
+      "episodes": 251,
+      "steps_per_second": 1489.6813000561292,
+      "optimizer_steps_per_second": 348.7716343756412,
+      "max_process_rss_kib": 315816,
+      "peak_torch_vram_bytes": null
+    },
+    {
+      "seconds": 5.183801260005566,
+      "env_steps": 8000,
+      "optimizer_steps": 1873,
+      "episodes": 251,
+      "steps_per_second": 1543.2690411421,
+      "optimizer_steps_per_second": 361.31786425739415,
+      "max_process_rss_kib": 325416,
+      "peak_torch_vram_bytes": null
+    },
+    {
+      "seconds": 4.74384967199876,
+      "env_steps": 8000,
+      "optimizer_steps": 1873,
+      "episodes": 251,
+      "steps_per_second": 1686.394079310971,
+      "optimizer_steps_per_second": 394.82701381868105,
+      "max_process_rss_kib": 325736,
+      "peak_torch_vram_bytes": null
+    }
+  ],
+  "median_seconds": 5.183801260005566,
+  "median_steps_per_second": 1543.2690411421,
+  "median_optimizer_steps_per_second": 361.31786425739415
+}

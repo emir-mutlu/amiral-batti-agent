@@ -1,0 +1,7 @@
+learning_rate,batch_size,training_seeds,independent_runs,unique_seed_count,mean_best_validation_shots,std_shots_population,std_shots_sample,min_best_validation_shots,max_best_validation_shots,seed_shot_range,mean_completion_rate,std_completion_rate_population,mean_training_seconds,mean_last_validation_shots,grid_rank,grid_mean_best_validation_shots,repeat_only_rank,repeat_only_run_count,repeat_only_mean_best_validation_shots,post_repeat_rank,representative_run_id,reliability
+0.0001,32,2026,1,1,30.01,,,30.01,30.01,,1,,23.703669724869542,30.01,5,30.01,,0,,,grid-20261214T053229Z-pk_v2np2,seed_variability_unestimable
+0.0001,64,2026,1,1,30.07,,,30.07,30.07,,1,,23.404099585095537,31.02,6,30.07,,0,,,grid-20261214T053302Z-gjsyth18,seed_variability_unestimable
+0.0005,32,2026,1,1,29.11,,,29.11,29.11,,1,,22.460808173927944,29.11,3,29.11,,0,,,grid-20261214T053333Z-lign4i67,seed_variability_unestimable
+0.0005,64,2026|2027|2028,3,3,27.786666666666665,0.41063636251825264,0.5029247790011273,27.42,28.36,0.9399999999999977,1,0.0,25.005133225718357,28.073333333333334,1,27.42,1,2,27.97,1,grid-20261214T053403Z-wff9yals,descriptive_small_seed_sample
+0.001,32,2026,1,1,29.15,,,29.15,29.15,,1,,23.396252536054817,29.89,4,29.15,,0,,,grid-20261214T053434Z-j739xg7a,seed_variability_unestimable
+0.001,64,2026|2027|2028,3,3,28.503333333333334,0.778088826691543,0.9529602999775663,27.43,29.25,1.8200000000000003,1,0.0,24.75246451769878,28.663333333333334,2,28.83,2,2,28.34,2,repeat-20261214T053716Z-gf5pmgzw,descriptive_small_seed_sample

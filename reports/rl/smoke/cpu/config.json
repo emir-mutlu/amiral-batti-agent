@@ -1,0 +1,43 @@
+{
+  "training": {
+    "board_size": "6x6",
+    "episodes": 2,
+    "device": "cpu",
+    "learning_rate": 0.001,
+    "gamma": 1.0,
+    "batch_size": 4,
+    "replay_capacity": 16,
+    "replay_warmup": 4,
+    "train_every": 1,
+    "epsilon_start": 1.0,
+    "epsilon_end": 0.05,
+    "epsilon_decay_steps": 8,
+    "target_sync_interval": 2,
+    "max_shots": 4,
+    "max_env_steps": null,
+    "seed": 2026,
+    "eval_seed": 9126,
+    "test_seed": 14226,
+    "eval_episodes": 2,
+    "eval_every": 100,
+    "eval_every_steps": null,
+    "early_stopping_patience": 0,
+    "max_grad_norm": null
+  },
+  "device": "cpu",
+  "model_dimensions": [
+    150,
+    36
+  ],
+  "python": "3.12.16",
+  "torch": "2.12.1+cpu",
+  "git_revision": "922847b4baa5fe9392f484dac3685b25a93218c7",
+  "git_dirty": true,
+  "checkpoint_every": 100,
+  "log_every": 10,
+  "parent_resume": null,
+  "validation_seeds": [
+    "validation:9126:6x6:0",
+    "validation:9126:6x6:1"
+  ]
+}

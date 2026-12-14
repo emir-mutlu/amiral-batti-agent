@@ -14,7 +14,7 @@ import torch
 
 from amiral_batti.config import CONFIGS
 from amiral_batti.rl.training import TrainingConfig, create_training_state, run_training
-from experiments.train_dqn import DEFAULT_OUTPUT, create_run_dir, run_metadata, write_json
+from experiments.train_dqn import DEFAULT_OUTPUT, cpu_threads, create_run_dir, run_metadata, write_json
 
 
 def benchmark_device(config: TrainingConfig, *, repeats: int, warmup_steps: int, threads: int) -> dict:
@@ -22,12 +22,8 @@ def benchmark_device(config: TrainingConfig, *, repeats: int, warmup_steps: int,
         raise ValueError("Benchmark için açık cpu/cuda seçimi ve environment step bütçesi gerekir.")
     if min(repeats, threads) <= 0 or warmup_steps < 0:
         raise ValueError("Tekrar, thread veya ısınma bütçesi geçersiz.")
-    previous_threads = torch.get_num_threads()
-    torch.set_num_threads(threads)
-    try:
+    with cpu_threads(threads):
         return _measure(config, repeats=repeats, warmup_steps=warmup_steps, threads=threads)
-    finally:
-        torch.set_num_threads(previous_threads)
 
 
 def _measure(config: TrainingConfig, *, repeats: int, warmup_steps: int, threads: int) -> dict:

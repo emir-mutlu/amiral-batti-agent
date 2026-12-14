@@ -138,13 +138,16 @@ def test_training_cli_writes_run_and_agent_uses_legal_cells(tmp_path):
         "--device", "cpu", "--episodes", "2", "--max-shots", "2", "--batch-size", "2",
         "--replay-capacity", "8", "--replay-warmup", "2", "--train-every", "1",
         "--target-sync-interval", "2", "--eval-episodes", "1", "--eval-every", "1", "--output-dir", str(tmp_path),
-        "--hidden-sizes", "16", "32",
+        "--hidden-sizes", "16", "32", "--threads", "1",
     ]
+    previous = torch.get_num_threads()
     assert train_dqn.main(args) == 0
+    assert torch.get_num_threads() == previous
     run_dir, = tmp_path.iterdir()
     assert {"config.json", "train_metrics.csv", "eval_metrics.csv", "summary.json",
             "model.pt", "best_model.pt", "resume.pt"} <= {path.name for path in run_dir.iterdir()}
     summary = json.loads((run_dir / "summary.json").read_text())
+    assert json.loads((run_dir / "config.json").read_text())["threads"] == summary["threads"] == 1
     assert (summary["env_steps"], summary["optimizer_steps"]) == (4, 3)
     model = load_model_checkpoint(run_dir / "model.pt")
     assert model.hidden_sizes == (16, 32)
@@ -153,6 +156,28 @@ def test_training_cli_writes_run_and_agent_uses_legal_cells(tmp_path):
     session = GameSession(MaskedDQNAgent(model), generate_board(CONFIG_6X6, seed="adapter"), max_shots=2)
     first, second = session.step(), session.step()
     assert first.cell != second.cell
+
+
+def test_tuning_scopes_cpu_threads_even_on_failure(tmp_path, monkeypatch):
+    previous = torch.get_num_threads()
+    requested = 2 if previous == 1 else 1
+
+    def fail(*args, **kwargs):
+        assert torch.get_num_threads() == requested
+        raise RuntimeError("interrupted grid")
+
+    monkeypatch.setattr(tune_dqn, "grid_search", fail)
+    with pytest.raises(RuntimeError, match="interrupted grid"):
+        tune_dqn.main(["--threads", str(requested), "--output-dir", str(tmp_path)])
+    assert torch.get_num_threads() == previous
+
+
+@pytest.mark.parametrize("cli", [train_dqn, tune_dqn])
+def test_invalid_thread_count_rejected_before_starting_run(cli, tmp_path):
+    with pytest.raises(SystemExit) as exc:
+        cli.main(["--threads", "0", "--output-dir", str(tmp_path)])
+    assert exc.value.code == 2
+    assert not list(tmp_path.iterdir())
 
 
 def test_classic_cli_does_not_import_torch():

@@ -26,7 +26,33 @@ ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_OUTPUT = ROOT / "artifacts" / "rl"
 
 
+def add_thread_argument(parser: argparse.ArgumentParser) -> None:
+    def positive_threads(value):
+        count = int(value)
+        if count < 1:
+            raise argparse.ArgumentTypeError("Thread sayısı pozitif olmalıdır.")
+        return count
+
+    parser.add_argument("--threads", type=positive_threads,
+                        help="PyTorch CPU threads for this run. Defaults to the current PyTorch setting.")
+
+
+@contextmanager
+def cpu_threads(threads: int | None):
+    """Scope the PyTorch intra-op thread count to one experiment."""
+    previous = torch.get_num_threads()
+    if threads is None or threads == previous:
+        yield
+        return
+    torch.set_num_threads(threads)
+    try:
+        yield
+    finally:
+        torch.set_num_threads(previous)
+
+
 def add_training_arguments(parser: argparse.ArgumentParser) -> None:
+    add_thread_argument(parser)
     parser.add_argument("--board-size", choices=CONFIGS, default=argparse.SUPPRESS)
     parser.add_argument("--device", choices=("cpu", "cuda", "auto"), default=argparse.SUPPRESS)
     parser.add_argument("--hidden-sizes", nargs=2, type=int, metavar=("FIRST", "SECOND"), default=argparse.SUPPRESS)
@@ -87,7 +113,7 @@ def run_metadata(config: TrainingConfig, state) -> dict:
     revision = _git("rev-parse", "HEAD")
     network = state.trainer.online_network
     return {
-        "training": asdict(config), "device": str(state.trainer.device),
+        "training": asdict(config), "device": str(state.trainer.device), "threads": torch.get_num_threads(),
         "model_dimensions": [network.input_dim, network.num_actions],
         "hidden_sizes": network.hidden_sizes,
         "num_parameters": sum(parameter.numel() for parameter in network.parameters() if parameter.requires_grad),
@@ -196,7 +222,7 @@ def run_experiment(
 
     save_model_checkpoint(run_dir / "model.pt", network, config.board_size, metadata={"episode": state.episodes})
     summary = {
-        "device": str(state.trainer.device), "stop_reason": state.stop_reason,
+        "device": str(state.trainer.device), "threads": metadata["threads"], "stop_reason": state.stop_reason,
         "hidden_sizes": network.hidden_sizes, "num_parameters": metadata["num_parameters"],
         "episodes": state.episodes, "env_steps": state.env_steps, "optimizer_steps": state.optimizer_steps,
         "mean_shots": state.completed_shots / state.episodes if state.episodes else None,
@@ -213,16 +239,17 @@ def run_experiment(
 
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
-    base = read_resume_config(args.resume) if args.resume else None
-    config = config_from_args(args, base)
-    state = load_resume_checkpoint(args.resume, config)[1] if args.resume else None
-    run_dir = create_run_dir(args.output_dir, "train")
-    print(f"Koşu dizini {run_dir}", flush=True)
-    with stop_on_sigint() as cancelled:
-        summary = run_experiment(
-            config, run_dir, state=state, resume_from=args.resume, checkpoint_every=args.checkpoint_every,
-            log_every=args.log_every, stop_requested=cancelled,
-        )
+    with cpu_threads(args.threads):
+        base = read_resume_config(args.resume) if args.resume else None
+        config = config_from_args(args, base)
+        state = load_resume_checkpoint(args.resume, config)[1] if args.resume else None
+        run_dir = create_run_dir(args.output_dir, "train")
+        print(f"Koşu dizini {run_dir}", flush=True)
+        with stop_on_sigint() as cancelled:
+            summary = run_experiment(
+                config, run_dir, state=state, resume_from=args.resume, checkpoint_every=args.checkpoint_every,
+                log_every=args.log_every, stop_requested=cancelled,
+            )
     if args.plot and summary["stop_reason"] != "interrupted":
         from experiments.plot_dqn import plot_learning_curves
 

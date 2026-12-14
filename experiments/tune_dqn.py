@@ -15,7 +15,9 @@ from amiral_batti.config import CONFIGS, get_config
 from amiral_batti.rl.device import resolve_device
 from amiral_batti.rl.network import count_parameters, normalize_hidden_sizes
 from amiral_batti.rl.training import TrainingConfig, validation_rank
-from experiments.train_dqn import DEFAULT_OUTPUT, create_run_dir, run_experiment, stop_on_sigint, write_json
+from experiments.train_dqn import (
+    DEFAULT_OUTPUT, add_thread_argument, cpu_threads, create_run_dir, run_experiment, stop_on_sigint, write_json,
+)
 
 GRID_FIELDS = ("learning_rate", "batch_size", "replay_capacity", "train_every", "target_sync_interval", "hidden_sizes")
 PERFORMANCE_FIELDS = ("training_seconds", "optimizer_steps", "steps_per_second")
@@ -156,6 +158,7 @@ def grid_search(base: TrainingConfig, combinations, seeds, output: Path, *, repe
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
+    add_thread_argument(parser)
     defaults = TrainingConfig()
     parser.add_argument("--board-size", choices=CONFIGS, default=defaults.board_size)
     parser.add_argument("--device", choices=("cpu", "cuda", "auto"), default="cpu")
@@ -185,7 +188,7 @@ def main(argv: list[str] | None = None) -> int:
     print(output, flush=True)
     combinations = product(args.learning_rates, args.batch_sizes, args.replay_capacities,
                            args.train_every_values, args.target_sync_intervals, sizes)
-    with stop_on_sigint() as cancelled:
+    with cpu_threads(args.threads), stop_on_sigint() as cancelled:
         scores = grid_search(
             base, combinations, args.seeds, output, repeat_seeds=args.repeat_seeds, top_k=args.top_k,
             stop_requested=cancelled,

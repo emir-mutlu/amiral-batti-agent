@@ -1,0 +1,360 @@
+{
+  "environment": {
+    "cpu": "Intel Core i7-13650HX",
+    "pytorch": "2.12.1+cpu",
+    "python": "3.12.16",
+    "cuda_measured": false
+  },
+  "method": {
+    "benchmark": "experiments.benchmark_training.benchmark_device",
+    "warmup_env_steps": 1000,
+    "measured_steps_per_repeat": 8000,
+    "optimizer_steps_per_repeat": 1873,
+    "completed_episodes_per_repeat": 83,
+    "repeats": 3,
+    "statistic": "median",
+    "training": {
+      "board_size": "10x10",
+      "episodes": 8000,
+      "device": "cpu",
+      "learning_rate": 0.0005,
+      "gamma": 1.0,
+      "batch_size": 64,
+      "replay_capacity": 20000,
+      "replay_warmup": 512,
+      "train_every": 4,
+      "epsilon_start": 1.0,
+      "epsilon_end": 0.05,
+      "epsilon_decay_steps": 20000,
+      "target_sync_interval": 500,
+      "max_shots": null,
+      "max_env_steps": 8000,
+      "seed": 2026,
+      "eval_seed": 9126,
+      "test_seed": 14226,
+      "eval_episodes": 100,
+      "eval_every": 100,
+      "eval_every_steps": null,
+      "early_stopping_patience": 0,
+      "max_grad_norm": null,
+      "hidden_sizes": [
+        128,
+        128
+      ]
+    },
+    "timing": "Fresh runs. No validation, profiler, checkpoint writes, model setup or warmup in the measured interval.",
+    "equivalence": "Last repeat for each thread count. SHA-256 over counters, cumulative loss, policy RNG, online & target weights, Adam state, replay contents and RNG. Separate greedy validation on the same first 20 validation boards. No held-out tests.",
+    "excluded": "before/ is an interrupted preliminary measurement. Only baseline/ and optimized/ are compared.",
+    "source": "Baseline used a snapshot of the uncommitted working tree before optimization. Optimized code used the same tree with the listed changes.",
+    "changed_module_sha256": {
+      "amiral_batti/observation.py": {
+        "before": "24061654e02e76ad80ddd853e85a863e5503c2bd6a51b874390f1e4db56db096",
+        "after": "74c13e4f513f141873382cd2c67d443dae082a0f0002fd3f4f86d9db9ae2a17a"
+      },
+      "amiral_batti/rl/encoder.py": {
+        "before": "128f3f1315e4d7c2b3d1c98149fb6e7b6d12591a2b7dc8b1e7c1292489d98e65",
+        "after": "96d25ce0e900543f9af3540fc4097cd6c4a1567019765366953d85b605598e1d"
+      },
+      "amiral_batti/rl/environment.py": {
+        "before": "c3e08b8b925e8a9adf49df786cf33a41155c86177009d916376917793601facd",
+        "after": "db1ac35ec16e6370d7fe2b4a0483686d512dcdfb5b7bd7bf17c0a13257f8ad85"
+      },
+      "amiral_batti/rl/policy.py": {
+        "before": "02e60a8e051023842c3ce4c616f2f6b7e838551de5c1e8d92bba50434cc76bef",
+        "after": "2a426b929440775177980fd12e8f6eaf81afd3bb448c7aa0c287c01722f04e8a"
+      },
+      "amiral_batti/rl/replay_buffer.py": {
+        "before": "5a2908b3c4cfeb05bb650bc2e5dda0894ffe1ad958e8dd39f167a07070f128c5",
+        "after": "1e6d58a363effc645f1cd1ad28c42e575bfacf34b5a4ddcbbe145d18656021a4"
+      },
+      "amiral_batti/rl/trainer.py": {
+        "before": "c2c9b8f9f5bdff61ccb2ca9c5956015efebbb7a3ff69872d936e2291fc273abf",
+        "after": "333ce413819a077e2e13ab6f83541aae4fa5cb4c7644a5418fe6bac29d286e23"
+      },
+      "experiments/benchmark_training.py": {
+        "before": "1e3412b369cbcd29e6b2c825db38578267272907fa3802442471d9926c1a5bc5",
+        "after": "bc380c63f3a41b49cb0e94c2accb01e15f6fe8e0bb37718d5a3ce4b6c7eb35d1"
+      },
+      "experiments/train_dqn.py": {
+        "before": "0c53b9b3ebdb834515f6864d80db2e6d31c619fb06a8962a6a9db593b9a880ef",
+        "after": "abd16487a8ffbdee643730808e53676b6a0fcabe7f618ddea1df04e2bd85c50b"
+      },
+      "experiments/tune_dqn.py": {
+        "before": "1531fef992b3b181988ef1abc1a19bbfa2882d16870c3729839bcd4b305636dd",
+        "after": "8e2433e7a5ab3a07fa67ab2ef3ba4ceefba013972bd67eb3f039eee3787933eb"
+      }
+    }
+  },
+  "results": [
+    {
+      "threads": 1,
+      "before_seconds": 9.336170399998082,
+      "after_seconds": 5.39649136501248,
+      "speedup": 1.7300445360717243,
+      "time_saved_percent": 42.19801981106098,
+      "median_env_steps_per_second": {
+        "before": 856.882389379016,
+        "after": 1482.4446958012504
+      },
+      "median_optimizer_steps_per_second": {
+        "before": 200.6175894133621,
+        "after": 347.07736440446774
+      },
+      "individual_seconds": {
+        "before": [
+          9.274930685001891,
+          9.726014562998898,
+          9.336170399998082
+        ],
+        "after": [
+          5.39649136501248,
+          5.33701767900493,
+          6.024002464022487
+        ]
+      },
+      "training_state_sha256": {
+        "before": "f4a808e1b978e88d507c1b9f496413abf6d57c402bc7caf6948a715f23b9e746",
+        "after": "f4a808e1b978e88d507c1b9f496413abf6d57c402bc7caf6948a715f23b9e746"
+      },
+      "state_match": true,
+      "validation_rows_match": true,
+      "validation_seconds_separate_single_check": {
+        "before": 0.8527449550165329,
+        "after": 0.23319769199588336
+      }
+    },
+    {
+      "threads": 2,
+      "before_seconds": 8.381376826990163,
+      "after_seconds": 5.48663593098172,
+      "speedup": 1.527598501599593,
+      "time_saved_percent": 34.53777291920156,
+      "median_env_steps_per_second": {
+        "before": 954.497114869954,
+        "after": 1458.0883624564763
+      },
+      "median_optimizer_steps_per_second": {
+        "before": 223.47163701892796,
+        "after": 341.3749378601225
+      },
+      "individual_seconds": {
+        "before": [
+          8.381376826990163,
+          8.538917703990592,
+          8.285007873986615
+        ],
+        "after": [
+          5.36103120300686,
+          5.650580221990822,
+          5.48663593098172
+        ]
+      },
+      "training_state_sha256": {
+        "before": "83e94a91c044b94bfd5f984a1633ef0db73bc208dcc2f3a84c9f41eace9dfaa3",
+        "after": "83e94a91c044b94bfd5f984a1633ef0db73bc208dcc2f3a84c9f41eace9dfaa3"
+      },
+      "state_match": true,
+      "validation_rows_match": true,
+      "validation_seconds_separate_single_check": {
+        "before": 0.8723894880095031,
+        "after": 0.2050173830066342
+      }
+    },
+    {
+      "threads": 4,
+      "before_seconds": 8.075536938995356,
+      "after_seconds": 4.846640720003052,
+      "speedup": 1.6662132403720387,
+      "time_saved_percent": 39.98367221132416,
+      "median_env_steps_per_second": {
+        "before": 990.6462022815349,
+        "after": 1650.6278187657704
+      },
+      "median_optimizer_steps_per_second": {
+        "before": 231.93504210916436,
+        "after": 386.453238068536
+      },
+      "individual_seconds": {
+        "before": [
+          8.060773912991863,
+          8.075536938995356,
+          8.317970873991726
+        ],
+        "after": [
+          5.24170629598666,
+          4.675967918999959,
+          4.846640720003052
+        ]
+      },
+      "training_state_sha256": {
+        "before": "7271416f531324ac2b46bcbf1bd76b6935f4b7f5997155a8434e17e27b7705b8",
+        "after": "7271416f531324ac2b46bcbf1bd76b6935f4b7f5997155a8434e17e27b7705b8"
+      },
+      "state_match": true,
+      "validation_rows_match": true,
+      "validation_seconds_separate_single_check": {
+        "before": 0.8505918099835981,
+        "after": 0.21618339102133177
+      }
+    },
+    {
+      "threads": 8,
+      "before_seconds": 9.126413521997165,
+      "after_seconds": 5.802459475991782,
+      "speedup": 1.5728526084083057,
+      "time_saved_percent": 36.42125176547984,
+      "median_env_steps_per_second": {
+        "before": 876.5765413453819,
+        "after": 1378.725699524615
+      },
+      "median_optimizer_steps_per_second": {
+        "before": 205.22848274248753,
+        "after": 322.79415440120044
+      },
+      "individual_seconds": {
+        "before": [
+          8.927792563015828,
+          9.601809979998507,
+          9.126413521997165
+        ],
+        "after": [
+          5.59468866098905,
+          5.802459475991782,
+          5.838956420018803
+        ]
+      },
+      "training_state_sha256": {
+        "before": "42cf275f7018ee9776bb57678d585bbe499fdd762a9b235654bd340dde53d361",
+        "after": "42cf275f7018ee9776bb57678d585bbe499fdd762a9b235654bd340dde53d361"
+      },
+      "state_match": true,
+      "validation_rows_match": true,
+      "validation_seconds_separate_single_check": {
+        "before": 0.9083829570154194,
+        "after": 0.2530383539851755
+      }
+    }
+  ],
+  "fastest_threads": 4,
+  "profile": {
+    "threads": 1,
+    "steps": 3000,
+    "total": {
+      "before_seconds": 3.095968356996309,
+      "after_seconds": 1.636303281004075,
+      "speedup": 1.8920504486775511,
+      "time_saved_percent": 47.14728665406622
+    },
+    "note": "Includes nested functions. obs.copy inside env.reset/step. adam, backward and bellman inside update.",
+    "functions": {
+      "obs.copy": {
+        "calls": 3032,
+        "before_seconds": 0.06357550132088363,
+        "after_seconds": 0.015094109839992598,
+        "speedup": 4.211941081310881,
+        "time_saved_percent": 76.25797748128113,
+        "before_percent": 2.0534932528368675,
+        "after_percent": 1.5094109839992598
+      },
+      "env.reset": {
+        "calls": 32,
+        "before_seconds": 0.006016026076395065,
+        "after_seconds": 0.005229816888459027,
+        "speedup": 1.150332067968004,
+        "time_saved_percent": 13.068580121699735,
+        "before_percent": 0.19431807378780122,
+        "after_percent": 0.5229816888459027
+      },
+      "encoder": {
+        "calls": 3032,
+        "before_seconds": 0.863654287008103,
+        "after_seconds": 0.0696023264026735,
+        "speedup": 12.408411207573216,
+        "time_saved_percent": 91.94095051113659,
+        "before_percent": 27.896095418947223,
+        "after_percent": 6.96023264026735
+      },
+      "policy": {
+        "calls": 3000,
+        "before_seconds": 0.11046475675539114,
+        "after_seconds": 0.07917546067619696,
+        "speedup": 1.395189315123251,
+        "time_saved_percent": 28.325139164955548,
+        "before_percent": 3.568019566665191,
+        "after_percent": 7.917546067619696
+      },
+      "env.step": {
+        "calls": 3000,
+        "before_seconds": 0.12870547207421623,
+        "after_seconds": 0.04200980759924278,
+        "speedup": 3.063700583968781,
+        "time_saved_percent": 67.35973465446877,
+        "before_percent": 4.157195979841524,
+        "after_percent": 4.200980759924278
+      },
+      "transition": {
+        "calls": 3000,
+        "before_seconds": 0.053198317385977134,
+        "after_seconds": 0.03508871712256223,
+        "speedup": 1.5161089304051625,
+        "time_saved_percent": 34.041678671943345,
+        "before_percent": 1.7183094674000428,
+        "after_percent": 3.508871712256223
+      },
+      "push": {
+        "calls": 3000,
+        "before_seconds": 0.1328408192784991,
+        "after_seconds": 0.06277412662166171,
+        "speedup": 2.116171525238859,
+        "time_saved_percent": 52.744851347192814,
+        "before_percent": 4.290767991161916,
+        "after_percent": 6.277412662166171
+      },
+      "sample": {
+        "calls": 623,
+        "before_seconds": 0.10520237786113285,
+        "after_seconds": 0.07424373179674149,
+        "speedup": 1.4169866642634217,
+        "time_saved_percent": 29.427705622069467,
+        "before_percent": 3.3980443509183536,
+        "after_percent": 7.424373179674149
+      },
+      "bellman": {
+        "calls": 623,
+        "before_seconds": 0.3832451411290094,
+        "after_seconds": 0.2900828581186943,
+        "speedup": 1.3211574913957709,
+        "time_saved_percent": 24.30879690630038,
+        "before_percent": 12.378845548047904,
+        "after_percent": 29.008285811869428
+      },
+      "backward": {
+        "calls": 623,
+        "before_seconds": 0.27615846603293903,
+        "after_seconds": 0.24201847187941894,
+        "speedup": 1.1410635886112432,
+        "time_saved_percent": 12.362465161378767,
+        "before_percent": 8.919938261283342,
+        "after_percent": 24.201847187941894
+      },
+      "adam": {
+        "calls": 623,
+        "before_seconds": 0.42224154621362686,
+        "after_seconds": 0.37162554982933216,
+        "speedup": 1.1362016051036856,
+        "time_saved_percent": 11.987450509828868,
+        "before_percent": 13.638432229432837,
+        "after_percent": 37.162554982933216
+      },
+      "update": {
+        "calls": 623,
+        "before_seconds": 1.6507331460597925,
+        "after_seconds": 1.2326642489933874,
+        "speedup": 1.339158775317615,
+        "time_saved_percent": 25.326255673990193,
+        "before_percent": 53.318799022265345,
+        "after_percent": 123.26642489933874
+      }
+    }
+  }
+}

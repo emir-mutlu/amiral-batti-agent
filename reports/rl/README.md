@@ -4,6 +4,10 @@ These experiments established a reproducible 6×6 Masked DQN training pipeline, 
 
 The [run index](run_index.json) maps the published data to the original repository-relative artifact locations. Configurations, summaries, and raw metric CSVs are available for each training run. Existing learning curves are included for the 1,000-episode baseline and 10,000-episode run.
 
+## 8×8 Masked DQN closeout
+
+The selected 128/128 model configuration averaged **37.41 ± 0.47** shots across three best validation checkpoints. Each run used 960,000 environment steps. Seed 2027 produced the lowest individual validation mean of **37.02** shots. The 8×8 report covers the tuning rationale, learning curves, CPU and CUDA measurements, and checkpoint verification. The sections below retain the 6×6 experiments. [8×8 report](8x8/README.md) · [8×8 checkpoint manifest](../../models/masked_dqn/8x8/manifest.json)
+
 ## CPU and CUDA smoke training
 
 The [CPU](smoke/cpu/summary.json) and [CUDA](smoke/cuda/summary.json) smoke runs each recorded two episodes, eight environment steps, and five optimizer updates. Both runs used a four-shot cap, so the 0% validation completion rate on two boards is expected. These scores describe capped smoke runs.

@@ -10,23 +10,44 @@ from pathlib import Path
 import shutil
 from statistics import mean, pstdev
 
+from amiral_batti.config import CONFIGS, get_config
 from amiral_batti.rl.device import resolve_device
 from amiral_batti.rl.training import TrainingConfig, validation_rank
 from experiments.train_dqn import DEFAULT_OUTPUT, create_run_dir, run_experiment, stop_on_sigint, write_json
+
+GRID_FIELDS = ("learning_rate", "batch_size", "replay_capacity", "train_every", "target_sync_interval")
+PERFORMANCE_FIELDS = ("training_seconds", "optimizer_steps", "steps_per_second")
+
+
+def _combination_key(row: dict) -> tuple:
+    return tuple(row[field] for field in GRID_FIELDS)
+
+
+def _replay_bytes(config: TrainingConfig) -> int:
+    """Estimate preallocated CPU replay tensor bytes, excluding process overhead."""
+    board = get_config(config.board_size)
+    features = 4 * board.num_cells + board.size
+    return config.replay_capacity * (2 * features * 4 + board.num_cells + 8 + 4 + 2)
 
 
 def aggregate_runs(rows: list[dict]) -> list[dict]:
     groups = {}
     for row in rows:
-        key = row["learning_rate"], row["batch_size"]
-        groups.setdefault(key, []).append(row)
+        groups.setdefault(_combination_key(row), []).append(row)
     scores = []
-    for (rate, batch_size), runs in groups.items():
+    for key, runs in groups.items():
         completions = [row["completion_rate"] for row in runs]
         shots = [row["mean_shots"] for row in runs]
         representative = max(runs, key=validation_rank)
+        performance = {}
+        for field in PERFORMANCE_FIELDS:
+            values = [row.get(field) for row in runs]
+            performance[f"mean_{field}"] = mean(values) if None not in values else None
         scores.append({
-            "learning_rate": rate, "batch_size": batch_size, "runs": len(runs),
+            **dict(zip(GRID_FIELDS, key)), **performance,
+            "estimated_replay_bytes": representative["estimated_replay_bytes"],
+            "estimated_replay_mib": representative["estimated_replay_mib"],
+            "runs": len(runs), "seeds": sorted(row["seed"] for row in runs),
             "completion_rate": mean(completions), "std_completion_rate": pstdev(completions),
             "mean_shots": mean(shots), "std_mean_shots": pstdev(shots),
             "representative_run": representative["run_dir"], "representative_seed": representative["seed"],
@@ -38,7 +59,15 @@ def grid_search(base: TrainingConfig, combinations, seeds, output: Path, *, repe
                 stop_requested=None) -> list[dict]:
     if base.max_env_steps is None or base.eval_every_steps is None or base.early_stopping_patience:
         raise ValueError("Grid search eşit atış ve validation bütçesi gerektirir. Erken durdurmayı kapat.")
-    combinations = tuple(dict.fromkeys(combinations))
+    normalized = []
+    for combination in combinations:
+        key = tuple(combination)
+        if len(key) == 2:
+            key += (base.replay_capacity, base.train_every, base.target_sync_interval)
+        if len(key) != len(GRID_FIELDS):
+            raise ValueError("Grid kombinasyonu iki veya beş parametre içermelidir.")
+        normalized.append(key)
+    combinations = tuple(dict.fromkeys(normalized))
     seeds, repeat_seeds = tuple(seeds), tuple(repeat_seeds)
     if (not combinations or not seeds or top_k <= 0 or set(seeds) & set(repeat_seeds)
             or len(set(seeds)) != len(seeds) or len(set(repeat_seeds)) != len(repeat_seeds)):
@@ -47,14 +76,14 @@ def grid_search(base: TrainingConfig, combinations, seeds, output: Path, *, repe
     device = resolve_device(requested_device).type
     base = replace(base, episodes=base.max_env_steps, device=device)
     candidate_configs = {
-        (rate, batch): replace(base, learning_rate=rate, batch_size=batch)
-        for rate, batch in combinations
+        key: replace(base, **dict(zip(GRID_FIELDS, key))) for key in combinations
     }
     if any(type(seed) is not int or seed < 0 for seed in (*seeds, *repeat_seeds)):
         raise ValueError("Grid tohumları negatif olmayan tam sayı olmalıdır.")
     columns = (
         "stage", "learning_rate", "batch_size", "seed", "env_steps", "optimizer_steps", "best_episode",
-        "completion_rate", "mean_shots", "run_dir",
+        "completion_rate", "mean_shots", "run_dir", "replay_capacity", "train_every", "target_sync_interval",
+        "training_seconds", "steps_per_second", "estimated_replay_bytes", "estimated_replay_mib",
     )
     rows = []
 
@@ -63,11 +92,11 @@ def grid_search(base: TrainingConfig, combinations, seeds, output: Path, *, repe
         writer.writeheader()
 
         def stage(name, candidates, stage_seeds):
-            for rate, batch_size in candidates:
+            for key in candidates:
                 for seed in stage_seeds:
                     if stop_requested is not None and stop_requested():
                         return False
-                    config = replace(candidate_configs[rate, batch_size], seed=seed)
+                    config = replace(candidate_configs[key], seed=seed)
                     run_dir = create_run_dir(output, name)
                     summary = run_experiment(config, run_dir, stop_requested=stop_requested, log_every=0)
                     if summary["stop_reason"] == "interrupted":
@@ -75,11 +104,13 @@ def grid_search(base: TrainingConfig, combinations, seeds, output: Path, *, repe
                     if summary["env_steps"] != base.max_env_steps or summary["best_validation"] is None:
                         raise RuntimeError("Grid koşusu ortak atış ve validation bütçesini tamamlamadı.")
                     best = summary["best_validation"]
+                    replay_bytes = _replay_bytes(config)
                     row = {
-                        "stage": name, "learning_rate": rate, "batch_size": batch_size, "seed": seed,
-                        "env_steps": summary["env_steps"], "optimizer_steps": summary["optimizer_steps"],
+                        "stage": name, **dict(zip(GRID_FIELDS, key)), "seed": seed,
+                        "env_steps": summary["env_steps"], **{field: summary.get(field) for field in PERFORMANCE_FIELDS},
                         "best_episode": best["episode"], "completion_rate": best["completion_rate"],
                         "mean_shots": best["mean_shots"], "run_dir": str(run_dir),
+                        "estimated_replay_bytes": replay_bytes, "estimated_replay_mib": replay_bytes / 1024**2,
                     }
                     rows.append(row)
                     writer.writerow(row)
@@ -90,17 +121,17 @@ def grid_search(base: TrainingConfig, combinations, seeds, output: Path, *, repe
             return []
         grid_scores = aggregate_runs(rows)
         if repeat_seeds:
-            shortlist = [(row["learning_rate"], row["batch_size"]) for row in grid_scores[:top_k]]
+            shortlist = [_combination_key(row) for row in grid_scores[:top_k]]
             if not stage("repeat", shortlist, repeat_seeds):
                 return []
-            ranked = aggregate_runs([row for row in rows if (row["learning_rate"], row["batch_size"]) in shortlist])
+            ranked = aggregate_runs([row for row in rows if _combination_key(row) in shortlist])
         else:
             ranked = grid_scores
 
     write_json(output / "tuning_summary.json", {"grid": grid_scores, "ranked": ranked})
     best = ranked[0]
     run_dir = Path(best["representative_run"])
-    config = replace(candidate_configs[best["learning_rate"], best["batch_size"]], seed=best["representative_seed"])
+    config = replace(candidate_configs[_combination_key(best)], seed=best["representative_seed"])
     write_json(output / "best_config.json", {
         "hyperparameters": vars(config), "validation": best, "seeds": seeds, "repeat_seeds": repeat_seeds,
         "validation_every_steps": config.eval_every_steps, "requested_device": requested_device,
@@ -116,9 +147,14 @@ def grid_search(base: TrainingConfig, combinations, seeds, output: Path, *, repe
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
+    defaults = TrainingConfig()
+    parser.add_argument("--board-size", choices=CONFIGS, default=defaults.board_size)
     parser.add_argument("--device", choices=("cpu", "cuda", "auto"), default="cpu")
     parser.add_argument("--learning-rates", nargs="+", type=float, default=[0.0001, 0.0005, 0.001])
     parser.add_argument("--batch-sizes", nargs="+", type=int, default=[32, 64])
+    parser.add_argument("--replay-capacities", nargs="+", type=int, default=[defaults.replay_capacity])
+    parser.add_argument("--train-every-values", nargs="+", type=int, default=[defaults.train_every])
+    parser.add_argument("--target-sync-intervals", nargs="+", type=int, default=[defaults.target_sync_interval])
     parser.add_argument("--seeds", nargs="+", type=int, default=[2026])
     parser.add_argument("--repeat-seeds", nargs="+", type=int, default=[])
     parser.add_argument("--top-k", type=int, default=1)
@@ -128,11 +164,13 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--eval-episodes", type=int, default=100)
     parser.add_argument("--output-dir", type=Path, default=DEFAULT_OUTPUT)
     args = parser.parse_args(argv)
-    base = TrainingConfig(device=args.device, max_env_steps=args.env_steps, eval_every_steps=args.validation_every_steps,
+    base = TrainingConfig(board_size=args.board_size, device=args.device,
+                          max_env_steps=args.env_steps, eval_every_steps=args.validation_every_steps,
                           eval_seed=args.eval_seed, eval_episodes=args.eval_episodes)
     output = create_run_dir(args.output_dir, "tune")
     print(output, flush=True)
-    combinations = product(args.learning_rates, args.batch_sizes)
+    combinations = product(args.learning_rates, args.batch_sizes, args.replay_capacities,
+                           args.train_every_values, args.target_sync_intervals)
     with stop_on_sigint() as cancelled:
         scores = grid_search(
             base, combinations, args.seeds, output, repeat_seeds=args.repeat_seeds, top_k=args.top_k,

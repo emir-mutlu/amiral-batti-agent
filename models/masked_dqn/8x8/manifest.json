@@ -1,0 +1,210 @@
+{
+  "board_size": "8x8",
+  "selection": {
+    "seeds": [
+      2026,
+      2027,
+      2028
+    ],
+    "mean_best_shots": 37.410000000000004,
+    "sample_std_best_shots": 0.468721665810317,
+    "mean_final_shots": 38.28,
+    "sample_std_final_shots": 0.7118988692223085,
+    "validation_boards": 100,
+    "validation_interval_steps": 24000,
+    "selected_seed": 2027,
+    "held_out_test_executed": false
+  },
+  "selection_rule": "Highest validation completion, then lowest mean shots",
+  "checkpoints": [
+    {
+      "file": "seed-2026-best.pt",
+      "seed": 2026,
+      "source_checkpoint": "artifacts/rl/tune-20261214T213824Z-wt44wjf2/grid-20261214T213824Z-n5dqobop/best_model.pt",
+      "source_training_run": "artifacts/rl/tune-20261214T213824Z-wt44wjf2/grid-20261214T213824Z-n5dqobop",
+      "published_report": "reports/rl/8x8",
+      "bytes": 238165,
+      "sha256": "87d7577240558f4b20ab0b862d5f743318b3b7de9641d850cfa356c5d6a453c5",
+      "hyperparameters": {
+        "board_size": "8x8",
+        "episodes": 960000,
+        "device": "cpu",
+        "learning_rate": 0.00025,
+        "gamma": 1.0,
+        "batch_size": 64,
+        "replay_capacity": 20000,
+        "replay_warmup": 512,
+        "train_every": 4,
+        "epsilon_start": 1.0,
+        "epsilon_end": 0.05,
+        "epsilon_decay_steps": 20000,
+        "target_sync_interval": 500,
+        "max_shots": null,
+        "max_env_steps": 960000,
+        "seed": 2026,
+        "eval_seed": 9126,
+        "test_seed": 14226,
+        "eval_episodes": 100,
+        "eval_every": 100,
+        "eval_every_steps": 24000,
+        "early_stopping_patience": 0,
+        "max_grad_norm": null,
+        "hidden_sizes": [
+          128,
+          128
+        ],
+        "threads": 4
+      },
+      "validation": {
+        "env_steps": 648000,
+        "episode": 15046,
+        "mean_shots": 37.28,
+        "completion_rate": 1,
+        "boards": 100
+      },
+      "final_validation": {
+        "env_steps": 960000,
+        "episode": 23007,
+        "mean_shots": 37.54,
+        "completion_rate": 1,
+        "boards": 100
+      },
+      "inference_smoke": {
+        "device": "cpu",
+        "seed": "smoke:phase08-closeout:8x8:0",
+        "completed": true,
+        "legal_unique_shots": 38,
+        "q_output_shape": [
+          1,
+          64
+        ]
+      }
+    },
+    {
+      "file": "final-best.pt",
+      "seed": 2027,
+      "source_checkpoint": "artifacts/rl/tune-20261214T215238Z-182av_8j/grid-20261214T215238Z-cpzvzb2i/best_model.pt",
+      "source_training_run": "artifacts/rl/tune-20261214T215238Z-182av_8j/grid-20261214T215238Z-cpzvzb2i",
+      "published_report": "reports/rl/8x8",
+      "bytes": 238165,
+      "sha256": "4c1a5887608cbcba6e472c0a5395aace73c20222d28037d0058afed6082b6937",
+      "hyperparameters": {
+        "board_size": "8x8",
+        "episodes": 960000,
+        "device": "cpu",
+        "learning_rate": 0.00025,
+        "gamma": 1.0,
+        "batch_size": 64,
+        "replay_capacity": 20000,
+        "replay_warmup": 512,
+        "train_every": 4,
+        "epsilon_start": 1.0,
+        "epsilon_end": 0.05,
+        "epsilon_decay_steps": 20000,
+        "target_sync_interval": 500,
+        "max_shots": null,
+        "max_env_steps": 960000,
+        "seed": 2027,
+        "eval_seed": 9126,
+        "test_seed": 14226,
+        "eval_episodes": 100,
+        "eval_every": 100,
+        "eval_every_steps": 24000,
+        "early_stopping_patience": 0,
+        "max_grad_norm": null,
+        "hidden_sizes": [
+          128,
+          128
+        ],
+        "threads": 4
+      },
+      "validation": {
+        "env_steps": 744000,
+        "episode": 17642,
+        "mean_shots": 37.02,
+        "completion_rate": 1,
+        "boards": 100
+      },
+      "final_validation": {
+        "env_steps": 960000,
+        "episode": 23125,
+        "mean_shots": 38.96,
+        "completion_rate": 1,
+        "boards": 100
+      },
+      "inference_smoke": {
+        "device": "cpu",
+        "seed": "smoke:phase08-closeout:8x8:0",
+        "completed": true,
+        "legal_unique_shots": 35,
+        "q_output_shape": [
+          1,
+          64
+        ]
+      }
+    },
+    {
+      "file": "seed-2028-best.pt",
+      "seed": 2028,
+      "source_checkpoint": "artifacts/rl/tune-20261214T220418Z-oafohaba/grid-20261214T220418Z-1kmn_l3f/best_model.pt",
+      "source_training_run": "artifacts/rl/tune-20261214T220418Z-oafohaba/grid-20261214T220418Z-1kmn_l3f",
+      "published_report": "reports/rl/8x8",
+      "bytes": 238165,
+      "sha256": "83684ba1ca62e2152e40909ce49cac5bdf99df3da005074a31716268c11e1c24",
+      "hyperparameters": {
+        "board_size": "8x8",
+        "episodes": 960000,
+        "device": "cpu",
+        "learning_rate": 0.00025,
+        "gamma": 1.0,
+        "batch_size": 64,
+        "replay_capacity": 20000,
+        "replay_warmup": 512,
+        "train_every": 4,
+        "epsilon_start": 1.0,
+        "epsilon_end": 0.05,
+        "epsilon_decay_steps": 20000,
+        "target_sync_interval": 500,
+        "max_shots": null,
+        "max_env_steps": 960000,
+        "seed": 2028,
+        "eval_seed": 9126,
+        "test_seed": 14226,
+        "eval_episodes": 100,
+        "eval_every": 100,
+        "eval_every_steps": 24000,
+        "early_stopping_patience": 0,
+        "max_grad_norm": null,
+        "hidden_sizes": [
+          128,
+          128
+        ],
+        "threads": 4
+      },
+      "validation": {
+        "env_steps": 792000,
+        "episode": 18899,
+        "mean_shots": 37.93,
+        "completion_rate": 1,
+        "boards": 100
+      },
+      "final_validation": {
+        "env_steps": 960000,
+        "episode": 23164,
+        "mean_shots": 38.34,
+        "completion_rate": 1,
+        "boards": 100
+      },
+      "inference_smoke": {
+        "device": "cpu",
+        "seed": "smoke:phase08-closeout:8x8:0",
+        "completed": true,
+        "legal_unique_shots": 40,
+        "q_output_shape": [
+          1,
+          64
+        ]
+      }
+    }
+  ]
+}

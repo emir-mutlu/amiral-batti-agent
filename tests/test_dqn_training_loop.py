@@ -138,6 +138,7 @@ def test_training_cli_writes_run_and_agent_uses_legal_cells(tmp_path):
         "--device", "cpu", "--episodes", "2", "--max-shots", "2", "--batch-size", "2",
         "--replay-capacity", "8", "--replay-warmup", "2", "--train-every", "1",
         "--target-sync-interval", "2", "--eval-episodes", "1", "--eval-every", "1", "--output-dir", str(tmp_path),
+        "--hidden-sizes", "16", "32",
     ]
     assert train_dqn.main(args) == 0
     run_dir, = tmp_path.iterdir()
@@ -146,6 +147,9 @@ def test_training_cli_writes_run_and_agent_uses_legal_cells(tmp_path):
     summary = json.loads((run_dir / "summary.json").read_text())
     assert (summary["env_steps"], summary["optimizer_steps"]) == (4, 3)
     model = load_model_checkpoint(run_dir / "model.pt")
+    assert model.hidden_sizes == (16, 32)
+    assert summary["hidden_sizes"] == [16, 32]
+    assert summary["num_parameters"] == sum(p.numel() for p in model.parameters())
     session = GameSession(MaskedDQNAgent(model), generate_board(CONFIG_6X6, seed="adapter"), max_shots=2)
     first, second = session.step(), session.step()
     assert first.cell != second.cell

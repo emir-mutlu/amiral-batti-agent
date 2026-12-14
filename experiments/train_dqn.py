@@ -29,6 +29,7 @@ DEFAULT_OUTPUT = ROOT / "artifacts" / "rl"
 def add_training_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--board-size", choices=CONFIGS, default=argparse.SUPPRESS)
     parser.add_argument("--device", choices=("cpu", "cuda", "auto"), default=argparse.SUPPRESS)
+    parser.add_argument("--hidden-sizes", nargs=2, type=int, metavar=("FIRST", "SECOND"), default=argparse.SUPPRESS)
     for name in (
         "episodes", "batch_size", "replay_capacity", "replay_warmup", "train_every", "epsilon_decay_steps",
         "target_sync_interval", "max_shots", "max_env_steps", "seed", "eval_seed", "test_seed", "eval_episodes",
@@ -88,6 +89,8 @@ def run_metadata(config: TrainingConfig, state) -> dict:
     return {
         "training": asdict(config), "device": str(state.trainer.device),
         "model_dimensions": [network.input_dim, network.num_actions],
+        "hidden_sizes": network.hidden_sizes,
+        "num_parameters": sum(parameter.numel() for parameter in network.parameters() if parameter.requires_grad),
         "python": platform.python_version(), "torch": str(torch.__version__),
         "git_revision": revision.stdout.strip() if revision.returncode == 0 else None,
         "git_dirty": bool(status.stdout.strip()) if status.returncode == 0 else None,
@@ -194,6 +197,7 @@ def run_experiment(
     save_model_checkpoint(run_dir / "model.pt", network, config.board_size, metadata={"episode": state.episodes})
     summary = {
         "device": str(state.trainer.device), "stop_reason": state.stop_reason,
+        "hidden_sizes": network.hidden_sizes, "num_parameters": metadata["num_parameters"],
         "episodes": state.episodes, "env_steps": state.env_steps, "optimizer_steps": state.optimizer_steps,
         "mean_shots": state.completed_shots / state.episodes if state.episodes else None,
         "mean_reward": state.completed_reward / state.episodes if state.episodes else None,

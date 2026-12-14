@@ -13,7 +13,7 @@ from ..config import get_config
 from ..observation import Observation
 from .device import resolve_device
 from .encoder import encode_observation
-from .network import QNetwork
+from .network import DEFAULT_HIDDEN_SIZES, QNetwork, normalize_hidden_sizes
 from .training import TrainingConfig, TrainingState, create_training_state, epsilon_at_step
 
 _SCHEMA = 1
@@ -80,7 +80,8 @@ def save_model_checkpoint(
     _validate_weights(model, weights)
     _atomic_save(path, {
         "schema": _SCHEMA, "kind": "model", "board_size": board_size,
-        "dimensions": dims, "weights": {name: value.detach().cpu() for name, value in weights.items()},
+        "dimensions": dims, "hidden_sizes": model.hidden_sizes,
+        "weights": {name: value.detach().cpu() for name, value in weights.items()},
         "metadata": metadata or {},
     })
 
@@ -96,7 +97,7 @@ def load_model_checkpoint(
     if payload.get("dimensions") != dims:
         raise ValueError("Checkpoint model boyutları geçersiz.")
     with torch.random.fork_rng(devices=[]):
-        model = QNetwork(*dims)
+        model = QNetwork(*dims, hidden_sizes=normalize_hidden_sizes(payload.get("hidden_sizes", DEFAULT_HIDDEN_SIZES)))
     _validate_weights(model, payload.get("weights"))
     model.load_state_dict(payload["weights"])
     return model.to(resolve_device(device) if isinstance(device, str) else device).eval()
@@ -106,6 +107,8 @@ def save_resume_checkpoint(path: Path, config: TrainingConfig, state: TrainingSt
     if not state.at_boundary:
         raise ValueError("Resume checkpoint yalnız episode sınırında yazılabilir.")
     trainer = state.trainer
+    if config.hidden_sizes != trainer.online_network.hidden_sizes:
+        raise ValueError("Resume config ağın hidden_sizes ayarıyla eşleşmiyor.")
     _atomic_save(path, {
         "schema": _SCHEMA, "kind": "resume", "config": asdict(config), "device": str(trainer.device),
         "online": trainer.online_network.state_dict(), "target": trainer.target_network.state_dict(),

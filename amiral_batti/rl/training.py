@@ -15,7 +15,7 @@ from ..observation import Observation
 from .device import resolve_device
 from .encoder import encode_observation
 from .environment import BattleshipEnv
-from .network import QNetwork
+from .network import DEFAULT_HIDDEN_SIZES, QNetwork, normalize_hidden_sizes
 from .policy import select_action
 from .replay_buffer import ReplayBuffer, Transition
 from .trainer import DQNTrainer
@@ -46,8 +46,10 @@ class TrainingConfig:
     eval_every_steps: int | None = None
     early_stopping_patience: int = 0
     max_grad_norm: float | None = None
+    hidden_sizes: tuple[int, int] = DEFAULT_HIDDEN_SIZES
 
     def __post_init__(self) -> None:
+        object.__setattr__(self, "hidden_sizes", normalize_hidden_sizes(self.hidden_sizes))
         game = get_config(self.board_size)
         positive = (
             self.episodes, self.batch_size, self.replay_capacity, self.train_every,
@@ -130,7 +132,7 @@ def create_training_state(config: TrainingConfig) -> TrainingState:
     with torch.random.fork_rng(devices=[]):
         generator = torch.Generator(device="cpu").manual_seed(model_seed)
         torch.set_rng_state(generator.get_state())
-        network = QNetwork(features.numel(), game.num_cells)
+        network = QNetwork(features.numel(), game.num_cells, config.hidden_sizes)
     trainer = DQNTrainer(
         network, device=device, gamma=config.gamma, learning_rate=config.learning_rate,
         target_sync_interval=config.target_sync_interval, max_grad_norm=config.max_grad_norm,

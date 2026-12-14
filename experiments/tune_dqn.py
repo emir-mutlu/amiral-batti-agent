@@ -6,16 +6,18 @@ import argparse
 import csv
 from dataclasses import replace
 from itertools import product
+import json
 from pathlib import Path
 import shutil
 from statistics import mean, pstdev
 
 from amiral_batti.config import CONFIGS, get_config
 from amiral_batti.rl.device import resolve_device
+from amiral_batti.rl.network import count_parameters, normalize_hidden_sizes
 from amiral_batti.rl.training import TrainingConfig, validation_rank
 from experiments.train_dqn import DEFAULT_OUTPUT, create_run_dir, run_experiment, stop_on_sigint, write_json
 
-GRID_FIELDS = ("learning_rate", "batch_size", "replay_capacity", "train_every", "target_sync_interval")
+GRID_FIELDS = ("learning_rate", "batch_size", "replay_capacity", "train_every", "target_sync_interval", "hidden_sizes")
 PERFORMANCE_FIELDS = ("training_seconds", "optimizer_steps", "steps_per_second")
 
 
@@ -47,6 +49,7 @@ def aggregate_runs(rows: list[dict]) -> list[dict]:
             **dict(zip(GRID_FIELDS, key)), **performance,
             "estimated_replay_bytes": representative["estimated_replay_bytes"],
             "estimated_replay_mib": representative["estimated_replay_mib"],
+            "num_parameters": representative["num_parameters"],
             "runs": len(runs), "seeds": sorted(row["seed"] for row in runs),
             "completion_rate": mean(completions), "std_completion_rate": pstdev(completions),
             "mean_shots": mean(shots), "std_mean_shots": pstdev(shots),
@@ -64,9 +67,11 @@ def grid_search(base: TrainingConfig, combinations, seeds, output: Path, *, repe
         key = tuple(combination)
         if len(key) == 2:
             key += (base.replay_capacity, base.train_every, base.target_sync_interval)
+        if len(key) == 5:
+            key += (base.hidden_sizes,)
         if len(key) != len(GRID_FIELDS):
-            raise ValueError("Grid kombinasyonu iki veya beş parametre içermelidir.")
-        normalized.append(key)
+            raise ValueError("Grid kombinasyonu iki, beş veya altı parametre içermelidir.")
+        normalized.append((*key[:-1], normalize_hidden_sizes(key[-1])))
     combinations = tuple(dict.fromkeys(normalized))
     seeds, repeat_seeds = tuple(seeds), tuple(repeat_seeds)
     if (not combinations or not seeds or top_k <= 0 or set(seeds) & set(repeat_seeds)
@@ -78,12 +83,15 @@ def grid_search(base: TrainingConfig, combinations, seeds, output: Path, *, repe
     candidate_configs = {
         key: replace(base, **dict(zip(GRID_FIELDS, key))) for key in combinations
     }
+    board = get_config(base.board_size)
+    input_dim = 4 * board.num_cells + board.size
     if any(type(seed) is not int or seed < 0 for seed in (*seeds, *repeat_seeds)):
         raise ValueError("Grid tohumları negatif olmayan tam sayı olmalıdır.")
     columns = (
         "stage", "learning_rate", "batch_size", "seed", "env_steps", "optimizer_steps", "best_episode",
         "completion_rate", "mean_shots", "run_dir", "replay_capacity", "train_every", "target_sync_interval",
         "training_seconds", "steps_per_second", "estimated_replay_bytes", "estimated_replay_mib",
+        "hidden_sizes", "num_parameters",
     )
     rows = []
 
@@ -111,9 +119,10 @@ def grid_search(base: TrainingConfig, combinations, seeds, output: Path, *, repe
                         "best_episode": best["episode"], "completion_rate": best["completion_rate"],
                         "mean_shots": best["mean_shots"], "run_dir": str(run_dir),
                         "estimated_replay_bytes": replay_bytes, "estimated_replay_mib": replay_bytes / 1024**2,
+                        "num_parameters": count_parameters(input_dim, board.num_cells, config.hidden_sizes),
                     }
                     rows.append(row)
-                    writer.writerow(row)
+                    writer.writerow({**row, "hidden_sizes": json.dumps(config.hidden_sizes)})
                     file.flush()
             return True
 
@@ -155,6 +164,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--replay-capacities", nargs="+", type=int, default=[defaults.replay_capacity])
     parser.add_argument("--train-every-values", nargs="+", type=int, default=[defaults.train_every])
     parser.add_argument("--target-sync-intervals", nargs="+", type=int, default=[defaults.target_sync_interval])
+    parser.add_argument("--hidden-widths", nargs="+", type=int, metavar="WIDTH",
+                        help="Use WIDTH for both hidden layers. Defaults to 64 64 when omitted.")
+    parser.add_argument("--epsilon-decay-steps", type=int, default=defaults.epsilon_decay_steps)
     parser.add_argument("--seeds", nargs="+", type=int, default=[2026])
     parser.add_argument("--repeat-seeds", nargs="+", type=int, default=[])
     parser.add_argument("--top-k", type=int, default=1)
@@ -166,11 +178,13 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     base = TrainingConfig(board_size=args.board_size, device=args.device,
                           max_env_steps=args.env_steps, eval_every_steps=args.validation_every_steps,
-                          eval_seed=args.eval_seed, eval_episodes=args.eval_episodes)
+                          eval_seed=args.eval_seed, eval_episodes=args.eval_episodes,
+                          epsilon_decay_steps=args.epsilon_decay_steps)
+    sizes = [normalize_hidden_sizes((width, width)) for width in args.hidden_widths] if args.hidden_widths else [base.hidden_sizes]
     output = create_run_dir(args.output_dir, "tune")
     print(output, flush=True)
     combinations = product(args.learning_rates, args.batch_sizes, args.replay_capacities,
-                           args.train_every_values, args.target_sync_intervals)
+                           args.train_every_values, args.target_sync_intervals, sizes)
     with stop_on_sigint() as cancelled:
         scores = grid_search(
             base, combinations, args.seeds, output, repeat_seeds=args.repeat_seeds, top_k=args.top_k,

@@ -110,6 +110,47 @@ class ReplayBuffer:
     def __len__(self) -> int:
         return self._size
 
+    def state_dict(self) -> dict:
+        """Snapshot occupied physical slots and the sampling stream."""
+        return {
+            "capacity": self._capacity, "size": self._size, "cursor": self._cursor,
+            "input_dim": self._input_dim, "num_actions": self._num_actions,
+            "rng": self._rng.getstate(),
+            "slots": {name: values[:self._size].clone() for name, values in self._storage().items()},
+        }
+
+    def load_state_dict(self, state: dict) -> None:
+        """Restore the ring after validating every slot and the RNG state."""
+        if (state.get("capacity"), state.get("input_dim"), state.get("num_actions")) != (
+            self._capacity, self._input_dim, self._num_actions,
+        ):
+            raise ValueError("Replay checkpoint boyutları eşleşmiyor.")
+        size, cursor = state.get("size"), state.get("cursor")
+        if (type(size) is not int or type(cursor) is not int or not 0 <= size <= self._capacity
+                or not 0 <= cursor < self._capacity or (size < self._capacity and cursor != size)):
+            raise ValueError("Replay checkpoint sayaçları geçersiz.")
+        slots = state.get("slots")
+        storage = self._storage()
+        if not isinstance(slots, dict) or slots.keys() != storage.keys():
+            raise ValueError("Replay checkpoint alanları eşleşmiyor.")
+        for name, target in storage.items():
+            _require_cpu_tensor(slots[name], (size, *target.shape[1:]), target.dtype, name)
+        if ((slots["actions"] < 0) | (slots["actions"] >= self._num_actions)).any().item():
+            raise ValueError("Replay checkpoint eylemleri geçersiz.")
+        rng = Random(0)
+        rng.setstate(state["rng"])
+        for name, target in storage.items():
+            target[:size].copy_(slots[name].detach())
+        self._rng.setstate(rng.getstate())
+        self._size, self._cursor = size, cursor
+
+    def _storage(self) -> dict[str, torch.Tensor]:
+        return {
+            "states": self._states, "actions": self._actions, "rewards": self._rewards,
+            "next_states": self._next_states, "terminated": self._terminated,
+            "truncated": self._truncated, "next_masks": self._next_masks,
+        }
+
     def push(self, transition: Transition) -> None:
         """Copy the tensors into a buffer-owned slot."""
         if not isinstance(transition, Transition):

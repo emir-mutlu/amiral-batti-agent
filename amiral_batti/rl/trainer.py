@@ -52,6 +52,7 @@ class DQNTrainer:
         gamma: float = 1.0,
         learning_rate: float = 1e-3,
         target_sync_interval: int = 100,
+        max_grad_norm: float | None = None,
     ):
         _validate_gamma(gamma)
         if (isinstance(learning_rate, bool) or not isinstance(learning_rate, Real)
@@ -59,10 +60,16 @@ class DQNTrainer:
             raise ValueError("Öğrenme oranı pozitif ve sonlu olmalıdır.")
         if type(target_sync_interval) is not int or target_sync_interval <= 0:
             raise ValueError("Hedef ağ eşitleme aralığı pozitif bir tam sayı olmalıdır.")
+        if max_grad_norm is not None and (
+            isinstance(max_grad_norm, bool) or not isinstance(max_grad_norm, Real)
+            or not isfinite(max_grad_norm) or max_grad_norm <= 0
+        ):
+            raise ValueError("max_grad_norm pozitif ve sonlu olmalıdır.")
 
         self.device = resolve_device(device) if isinstance(device, str) else device
         self.gamma = gamma
         self.target_sync_interval = target_sync_interval
+        self.max_grad_norm = max_grad_norm
         self.update_count = 0
         self.online_network = online_network.to(self.device)
         self.target_network = deepcopy(self.online_network)
@@ -104,6 +111,8 @@ class DQNTrainer:
         if not torch.stack(finite_grads).all().item():
             self.optimizer.zero_grad(set_to_none=True)
             raise FloatingPointError("Online ağ gradyanları sonlu olmalıdır.")
+        if self.max_grad_norm is not None:
+            nn.utils.clip_grad_norm_(self.online_network.parameters(), self.max_grad_norm, error_if_nonfinite=True)
         self.optimizer.step()
         self.update_count += 1
         if self.update_count % self.target_sync_interval == 0:

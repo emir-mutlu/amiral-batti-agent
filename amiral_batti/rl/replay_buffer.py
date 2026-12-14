@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from array import array
 from dataclasses import InitVar, dataclass
 from random import Random
 
@@ -76,6 +77,8 @@ class Batch:
 
     def to(self, device: str | torch.device) -> Batch:
         """Move the batch tensors to a device while preserving their dtypes."""
+        if self.states.device == torch.device(device):
+            return self
         return Batch(
             states=self.states.to(device),
             actions=self.actions.to(device),
@@ -100,12 +103,17 @@ class ReplayBuffer:
         self._size = 0
         self._cursor = 0
         self._states = torch.empty((capacity, input_dim), dtype=torch.float32, device="cpu")
-        self._actions = torch.empty(capacity, dtype=torch.int64, device="cpu")
-        self._rewards = torch.empty(capacity, dtype=torch.float32, device="cpu")
         self._next_states = torch.empty_like(self._states)
-        self._terminated = torch.empty(capacity, dtype=torch.bool, device="cpu")
-        self._truncated = torch.empty_like(self._terminated)
         self._next_masks = torch.empty((capacity, num_actions), dtype=torch.bool, device="cpu")
+        # Scalar writes and tensor sampling share storage, including after a restore.
+        self._action_values = array("q", [0]) * capacity
+        self._reward_values = array("f", [0.0]) * capacity
+        self._terminated_values = bytearray(capacity)
+        self._truncated_values = bytearray(capacity)
+        self._actions = torch.frombuffer(self._action_values, dtype=torch.int64)
+        self._rewards = torch.frombuffer(self._reward_values, dtype=torch.float32)
+        self._terminated = torch.frombuffer(self._terminated_values, dtype=torch.bool)
+        self._truncated = torch.frombuffer(self._truncated_values, dtype=torch.bool)
 
     def __len__(self) -> int:
         return self._size
@@ -163,11 +171,11 @@ class ReplayBuffer:
 
         slot = self._cursor
         self._states[slot].copy_(transition.state.detach())
-        self._actions[slot] = transition.action
-        self._rewards[slot] = transition.reward
+        self._action_values[slot] = transition.action
+        self._reward_values[slot] = transition.reward
         self._next_states[slot].copy_(transition.next_state.detach())
-        self._terminated[slot] = transition.terminated
-        self._truncated[slot] = transition.truncated
+        self._terminated_values[slot] = transition.terminated
+        self._truncated_values[slot] = transition.truncated
         self._next_masks[slot].copy_(transition.next_mask)
         self._cursor = (slot + 1) % self._capacity
         self._size = min(self._size + 1, self._capacity)
@@ -180,11 +188,11 @@ class ReplayBuffer:
         slots = self._rng.sample(range(self._size), batch_size)
         indices = torch.tensor(slots, dtype=torch.int64, device="cpu")
         return Batch(
-            states=self._states[indices],
-            actions=self._actions[indices],
-            rewards=self._rewards[indices],
-            next_states=self._next_states[indices],
-            terminated=self._terminated[indices],
-            truncated=self._truncated[indices],
-            next_masks=self._next_masks[indices],
+            states=self._states.index_select(0, indices),
+            actions=self._actions.index_select(0, indices),
+            rewards=self._rewards.index_select(0, indices),
+            next_states=self._next_states.index_select(0, indices),
+            terminated=self._terminated.index_select(0, indices),
+            truncated=self._truncated.index_select(0, indices),
+            next_masks=self._next_masks.index_select(0, indices),
         )

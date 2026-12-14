@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from math import isfinite
 from numbers import Real
 from random import Random
 
@@ -28,17 +29,17 @@ def select_action(
             or action_mask.device.type != "cpu"):
         raise ValueError("Eylem maskesi CPU üzerinde bool [A] olmalıdır.")
 
-    legal_actions = action_mask.nonzero(as_tuple=True)[0]
-    if legal_actions.numel() == 0:
+    legal_actions = action_mask.nonzero(as_tuple=True)[0].tolist()
+    if not legal_actions:
         raise ValueError("Eylem maskesinde yasal atış yok.")
     if epsilon == 1 or (epsilon > 0 and rng.random() < epsilon):
-        return rng.choice(legal_actions.tolist())
+        return rng.choice(legal_actions)
 
     device = next(online_network.parameters()).device
-    with torch.no_grad():
-        q_values = online_network(state.unsqueeze(0).to(device))[0]
-        legal_q = q_values[legal_actions.to(device)]
-        if not torch.isfinite(legal_q).all().item():
-            raise FloatingPointError("Yasal atışların Q değerleri sonlu olmalıdır.")
-        best_legal = legal_q.argmax().item()
-    return int(legal_actions[best_legal].item())
+    with torch.inference_mode():
+        # Read the small output vector once. The mask and game stay on the CPU.
+        q_values = online_network(state.unsqueeze(0).to(device))[0].tolist()
+    if not all(isfinite(q_values[action]) for action in legal_actions):
+        raise FloatingPointError("Yasal atışların Q değerleri sonlu olmalıdır.")
+    # Both nonzero and max preserve the first legal index on ties.
+    return max(legal_actions, key=q_values.__getitem__)

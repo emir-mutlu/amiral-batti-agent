@@ -20,23 +20,43 @@ def _validate_gamma(gamma: float) -> None:
 
 
 @torch.no_grad()
-def compute_bellman_targets(target_network: nn.Module, batch: Batch, gamma: float) -> torch.Tensor:
+def compute_bellman_targets(
+    target_network: nn.Module, batch: Batch, gamma: float, *, device: torch.device | None = None,
+) -> torch.Tensor:
     """Use the reward for terminal rows and bootstrap from legal actions otherwise."""
     _validate_gamma(gamma)
-    targets = batch.rewards.clone()
-    continuing = ~batch.terminated
-    masks = batch.next_masks[continuing]
-    if masks.shape[0] > 0:
+    device = batch.states.device if device is None else device
+    # Filter replay rows on the CPU before transferring data to CUDA. Truncations
+    # still bootstrap from the last observation before reset.
+    continuing = (~batch.terminated).nonzero(as_tuple=True)[0]
+    targets = batch.rewards.to(device, copy=True, non_blocking=device.type == "cuda")
+    finite_q = None
+    if continuing.numel():
+        full = continuing.numel() == batch.terminated.numel()
+        masks = batch.next_masks if full else batch.next_masks.index_select(0, continuing)
         if not masks.any(dim=1).all().item():
             raise ValueError("Terminal olmayan bir satırın sonraki maskesinde yasal atış yok.")
-        # Truncated rows retain the final observation from before reset.
-        next_q = target_network(batch.next_states[continuing])
-        if not torch.isfinite(next_q[masks]).all().item():
-            raise FloatingPointError("Yasal sonraki atışların Q değerleri sonlu olmalıdır.")
-        next_best = next_q.masked_fill(~masks, -torch.inf).amax(dim=1)
-        targets[continuing] += gamma * next_best
+        states = batch.next_states if full else batch.next_states.index_select(0, continuing)
+        if states.device != device:
+            states = states.to(device, non_blocking=device.type == "cuda")
+            masks = masks.to(device, non_blocking=device.type == "cuda")
+            if not full:
+                continuing = continuing.to(device, non_blocking=device.type == "cuda")
+        next_q = target_network(states)
+        illegal = ~masks
+        finite_q = (torch.isfinite(next_q) | illegal).all()
+        next_best = next_q.masked_fill(illegal, -torch.inf).amax(dim=1)
+        if full:
+            targets += gamma * next_best
+        else:
+            targets[continuing] += gamma * next_best
 
-    if not torch.isfinite(targets).all().item():
+    finite = torch.isfinite(targets).all()
+    if finite_q is not None:
+        finite = finite & finite_q
+    if not finite.item():
+        if finite_q is not None and not finite_q.item():
+            raise FloatingPointError("Yasal sonraki atışların Q değerleri sonlu olmalıdır.")
         raise FloatingPointError("Bellman hedefleri sonlu olmalıdır.")
     return targets
 
@@ -92,23 +112,31 @@ class DQNTrainer:
         if ((batch.actions < 0) | (batch.actions >= num_actions)).any().item():
             raise ValueError("Batch eylemleri ağın eylem aralığında olmalıdır.")
 
-        batch = batch.to(self.device)
-        self.online_network.train()
+        if not self.online_network.training:
+            self.online_network.train()
         self.optimizer.zero_grad(set_to_none=True)
-        targets = compute_bellman_targets(self.target_network, batch, self.gamma)
-        q_values = self.online_network(batch.states)
-        selected_q = q_values.gather(1, batch.actions.unsqueeze(1)).squeeze(1)
+        states, actions = batch.states, batch.actions
+        if states.device != self.device:
+            states = states.to(self.device, non_blocking=self.device.type == "cuda")
+            actions = actions.to(self.device, non_blocking=self.device.type == "cuda")
+        targets = compute_bellman_targets(self.target_network, batch, self.gamma, device=self.device)
+        q_values = self.online_network(states)
+        selected_q = q_values.gather(1, actions.unsqueeze(1)).squeeze(1)
         loss = self.loss_fn(selected_q, targets)
-        if not torch.isfinite(loss).item():
+        loss_value = loss.item()
+        if not isfinite(loss_value):
             raise FloatingPointError("DQN kaybı sonlu olmalıdır.")
 
         loss.backward()
-        finite_grads = [
-            torch.isfinite(parameter.grad).all()
+        # Both extrema propagate NaNs and together detect either infinity.
+        # Reduce before checking instead of creating a full mask per gradient.
+        extrema = [
+            value
             for parameter in self.online_network.parameters()
             if parameter.grad is not None
+            for value in torch.aminmax(parameter.grad)
         ]
-        if not torch.stack(finite_grads).all().item():
+        if not torch.isfinite(torch.stack(extrema)).all().item():
             self.optimizer.zero_grad(set_to_none=True)
             raise FloatingPointError("Online ağ gradyanları sonlu olmalıdır.")
         if self.max_grad_norm is not None:
@@ -117,4 +145,4 @@ class DQNTrainer:
         self.update_count += 1
         if self.update_count % self.target_sync_interval == 0:
             self.sync_target()
-        return float(loss.item())
+        return loss_value

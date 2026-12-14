@@ -5,7 +5,7 @@ import pytest
 from amiral_batti.board import Board, InvalidShotError, Placement, all_cells
 from amiral_batti.config import CONFIGS, CONFIG_6X6, GameConfig
 from amiral_batti.generator import generate_board
-from amiral_batti.observation import Observation
+from amiral_batti.observation import CellState, Observation
 from amiral_batti.rl.environment import BattleshipEnv, action_to_cell, cell_to_action
 
 torch = pytest.importorskip("torch")
@@ -115,3 +115,27 @@ def test_environment_encoder_integration_preserves_unshot_cells_on_truncation():
     assert (terminated, truncated) == (False, True)
     assert observation.is_shot((3, 3))
     assert mask.tolist() == [action != 21 for action in range(36)]
+
+
+@pytest.mark.parametrize("config", list(CONFIGS.values()))
+def test_every_encoding_matches_the_full_public_board_and_is_independent(config):
+    env = BattleshipEnv(config)
+    observation, _ = env.reset(seed=2026)
+    cells = all_cells(config.size)
+    for action in range(config.num_cells + 1):
+        features, mask = encode_observation(observation)
+        expected = [
+            float(observation.state_of(cell) == channel)
+            for channel in (CellState.UNKNOWN, CellState.MISS, CellState.HIT, CellState.SUNK)
+            for cell in cells
+        ]
+        remaining = observation.remaining_ship_lengths
+        expected.extend(remaining.count(length) for length in range(1, config.size + 1))
+        assert features.tolist() == expected
+        assert mask.tolist() == [not observation.done and not observation.is_shot(cell) for cell in cells]
+        features.fill_(-1)
+        mask.logical_not_()
+        if observation.done:
+            break
+        observation, *_ = env.step(action)
+    assert observation.done

@@ -76,6 +76,20 @@ def test_nonfinite_legal_next_values_raise(bad_q):
         compute_bellman_targets(torch.nn.Identity(), batch, gamma=1.0)
 
 
+@pytest.mark.parametrize("terminated", [[False, False, False], [False, True, False]])
+def test_masked_targets_preserve_order_and_input_tensors(terminated):
+    batch = make_batch(
+        [[-3.0, float("nan"), -2.0], [float("inf"), 3.0, 1.0], [1.0, 8.0, 4.0]],
+        [[True, False, True], [False, True, True], [True, False, True]],
+        terminated=terminated, truncated=[False, False, True],
+    )
+    original = batch.next_states.clone()
+    result = compute_bellman_targets(torch.nn.Identity(), batch, gamma=0.5, device=torch.device("cpu"))
+    assert result.tolist() == [-2.0, -1.0 if terminated[1] else 0.5, 1.0]
+    assert batch.rewards.tolist() == [-1.0] * 3
+    torch.testing.assert_close(batch.next_states, original, equal_nan=True)
+
+
 def test_optimizer_updates_online_only_and_syncs_after_two_successful_steps():
     trainer = DQNTrainer(zero_network(2, 2), target_sync_interval=2)
     online = list(trainer.online_network.parameters())
@@ -115,10 +129,17 @@ def test_nonfinite_loss_leaves_optimizer_and_sync_counter_unchanged():
     assert not trainer.optimizer.state
 
 
-def test_nonfinite_gradient_leaves_optimizer_and_sync_counter_unchanged():
+@pytest.mark.parametrize("bad_gradient", [float("nan"), float("inf"), float("-inf")])
+def test_nonfinite_gradient_leaves_optimizer_and_sync_counter_unchanged(bad_gradient):
     trainer = DQNTrainer(zero_network(2, 2), target_sync_interval=1)
     batch = make_batch([[0.0, 1.0]], [[False, False]], terminated=[True], truncated=[False])
-    trainer.online_network.layers[-1].bias.register_hook(lambda grad: torch.full_like(grad, float("nan")))
+
+    def corrupt_one_value(grad):
+        grad = grad.clone()
+        grad[0] = bad_gradient
+        return grad
+
+    trainer.online_network.layers[-1].bias.register_hook(corrupt_one_value)
     with pytest.raises(FloatingPointError, match="gradyan"):
         trainer.train_step(batch)
     assert trainer.update_count == 0
@@ -220,3 +241,13 @@ def test_cuda_optimizer_step():
     assert parameter.device == device
     assert trainer.target_network.layers[-1].bias.device == device
     assert trainer.optimizer.state[parameter]["exp_avg"].device == device
+
+    # Exercise the CPU replay path with only a subset of rows sent to CUDA.
+    batch = make_batch(
+        [[-4.0, 9.0], [float("nan"), 0.0], [0.0, 8.0]],
+        [[True, False], [False, False], [True, True]],
+        terminated=[False, True, False], truncated=[True, False, False],
+    )
+    targets = compute_bellman_targets(torch.nn.Identity(), batch, gamma=0.5, device=device)
+    assert targets.device == device
+    assert targets.tolist() == [-3.0, -1.0, 3.0]

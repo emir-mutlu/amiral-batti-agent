@@ -111,3 +111,24 @@ def test_invalid_shape_does_not_overwrite_and_insufficient_samples_raise():
     assert replay.sample(1).states.tolist() == [[5.0, 5.0]]
     with pytest.raises(ValueError, match="kayıt sayısı"):
         replay.sample(2)
+
+
+def test_restored_ring_scalar_writes_and_sampling_keep_the_same_order():
+    replay = ReplayBuffer(3, 2, 3, rng=Random(19))
+    for i in range(4):
+        replay.push(make_transition(i))
+    saved = replay.state_dict()
+    restored = ReplayBuffer(3, 2, 3, rng=Random(0))
+    restored.load_state_dict(saved)
+    restored.push(make_transition(8, action=2, action_mask=torch.tensor([False, False, True]),
+                                  reward=-2.5, truncated=True))
+    slots = restored.state_dict()["slots"]
+    assert slots["actions"].tolist() == [0, 2, 0]
+    assert slots["rewards"].tolist() == [-1, -2.5, -1]
+    assert slots["truncated"].tolist() == [False, True, False]
+    assert not saved["slots"]["truncated"].any()
+    indices = Random(19).sample(range(3), 3)
+    batch = restored.sample(3)
+    assert batch.to("cpu") is batch
+    for name, tensor in slots.items():
+        assert torch.equal(getattr(batch, name), tensor[indices])

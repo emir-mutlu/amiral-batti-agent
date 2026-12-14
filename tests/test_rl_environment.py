@@ -2,7 +2,7 @@
 
 import pytest
 
-from amiral_batti.board import Board, InvalidShotError, Placement, ShotOutcome, ShotResult
+from amiral_batti.board import Board, InvalidShotError, Placement, ShotOutcome, ShotResult, all_cells
 from amiral_batti.config import CONFIG_6X6, GameConfig
 from amiral_batti.game import GameOverError
 from amiral_batti.generator import generate_board
@@ -55,6 +55,23 @@ def test_returned_observations_and_info_are_isolated():
         env.step(0)
     third, _, _, _, _ = env.step(2)
     assert third.shot_cells == {(0, 0), (0, 1), (0, 2)}
+
+
+def test_observation_copy_does_not_replay_history_or_share_mutable_collections(monkeypatch):
+    config = GameConfig("copy", 3, (2, 2))
+    env = BattleshipEnv(config)
+    env.reset(seed=7)
+    board = generate_board(config, seed=7)
+    miss = next(cell for cell in all_cells(config.size) if cell not in board.ship_cells)
+    for cell in (miss, *board.placements[0].cells):
+        observation, _, _, _, info = env.step(cell_to_action(cell, config.size))
+    assert info["remaining_ship_count"] == 1
+    monkeypatch.setattr(type(observation), "apply", lambda *_: pytest.fail("Replayed the history"))
+    snapshot = observation.copy()
+    for name in ("misses", "hits", "sunk_cells", "sunk_ships", "history", "shot_cells"):
+        assert getattr(snapshot, name) == getattr(observation, name)
+        getattr(snapshot, name).clear()
+        assert getattr(observation, name)
 
 
 @pytest.mark.parametrize("action", [-1, 36, 1.0, 1.5, "1", True, False, None, (0, 1)])

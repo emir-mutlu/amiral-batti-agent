@@ -66,3 +66,13 @@ def test_invalid_epsilon_is_rejected(policy_network, epsilon):
 def test_empty_mask_is_rejected_in_both_branches(policy_network, epsilon):
     with pytest.raises(ValueError, match="yasal atış yok"):
         select_action(policy_network, torch.zeros(2), torch.zeros(4, dtype=torch.bool), epsilon=epsilon, rng=Random(1))
+
+
+def test_greedy_finiteness_check_only_considers_legal_actions(policy_network):
+    with torch.no_grad():
+        policy_network.layers[-1].bias[0] = torch.nan
+    mask = torch.tensor([False, True, True, True])
+    assert select_action(policy_network, torch.zeros(2), mask, epsilon=0, rng=Random(7)) == 2
+    mask[0] = True
+    with pytest.raises(FloatingPointError, match="sonlu"):
+        select_action(policy_network, torch.zeros(2), mask, epsilon=0, rng=Random(7))

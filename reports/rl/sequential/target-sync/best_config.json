@@ -1,0 +1,60 @@
+{
+  "hyperparameters": {
+    "board_size": "6x6",
+    "episodes": 240000,
+    "device": "cpu",
+    "learning_rate": 0.0005,
+    "gamma": 1.0,
+    "batch_size": 64,
+    "replay_capacity": 20000,
+    "replay_warmup": 512,
+    "train_every": 4,
+    "epsilon_start": 1.0,
+    "epsilon_end": 0.05,
+    "epsilon_decay_steps": 20000,
+    "target_sync_interval": 500,
+    "max_shots": null,
+    "max_env_steps": 240000,
+    "seed": 2026,
+    "eval_seed": 9126,
+    "test_seed": 14226,
+    "eval_episodes": 100,
+    "eval_every": 100,
+    "eval_every_steps": 12000,
+    "early_stopping_patience": 0,
+    "max_grad_norm": null
+  },
+  "validation": {
+    "learning_rate": 0.0005,
+    "batch_size": 64,
+    "replay_capacity": 20000,
+    "train_every": 4,
+    "target_sync_interval": 500,
+    "mean_training_seconds": 208.1535814444845,
+    "mean_optimizer_steps": 59873,
+    "mean_steps_per_second": 1153.2444351651463,
+    "estimated_replay_bytes": 25000000,
+    "estimated_replay_mib": 23.84185791015625,
+    "runs": 3,
+    "seeds": [
+      2026,
+      2027,
+      2028
+    ],
+    "completion_rate": 1.0,
+    "std_completion_rate": 0.0,
+    "mean_shots": 19.793333333333333,
+    "std_mean_shots": 0.3951652256405601,
+    "representative_run": "artifacts/rl/tune-20261214T100520Z-h1wmv59y/grid-20261214T101230Z-olgvc_mb",
+    "representative_seed": 2026
+  },
+  "seeds": [
+    2026
+  ],
+  "repeat_seeds": [
+    2027,
+    2028
+  ],
+  "validation_every_steps": 12000,
+  "requested_device": "cpu"
+}

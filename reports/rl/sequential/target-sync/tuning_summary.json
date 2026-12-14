@@ -1,0 +1,120 @@
+{
+  "grid": [
+    {
+      "learning_rate": 0.0005,
+      "batch_size": 64,
+      "replay_capacity": 20000,
+      "train_every": 4,
+      "target_sync_interval": 500,
+      "mean_training_seconds": 212.42785061433096,
+      "mean_optimizer_steps": 59873,
+      "mean_steps_per_second": 1129.7953601937397,
+      "estimated_replay_bytes": 25000000,
+      "estimated_replay_mib": 23.84185791015625,
+      "runs": 1,
+      "seeds": [
+        2026
+      ],
+      "completion_rate": 1.0,
+      "std_completion_rate": 0.0,
+      "mean_shots": 19.39,
+      "std_mean_shots": 0.0,
+      "representative_run": "artifacts/rl/tune-20261214T100520Z-h1wmv59y/grid-20261214T101230Z-olgvc_mb",
+      "representative_seed": 2026
+    },
+    {
+      "learning_rate": 0.0005,
+      "batch_size": 64,
+      "replay_capacity": 20000,
+      "train_every": 4,
+      "target_sync_interval": 100,
+      "mean_training_seconds": 197.32988207190647,
+      "mean_optimizer_steps": 59873,
+      "mean_steps_per_second": 1216.237487602332,
+      "estimated_replay_bytes": 25000000,
+      "estimated_replay_mib": 23.84185791015625,
+      "runs": 1,
+      "seeds": [
+        2026
+      ],
+      "completion_rate": 1.0,
+      "std_completion_rate": 0.0,
+      "mean_shots": 20.22,
+      "std_mean_shots": 0.0,
+      "representative_run": "artifacts/rl/tune-20261214T100520Z-h1wmv59y/grid-20261214T100520Z-76wy5ajt",
+      "representative_seed": 2026
+    },
+    {
+      "learning_rate": 0.0005,
+      "batch_size": 64,
+      "replay_capacity": 20000,
+      "train_every": 4,
+      "target_sync_interval": 250,
+      "mean_training_seconds": 199.21762649697484,
+      "mean_optimizer_steps": 59873,
+      "mean_steps_per_second": 1204.712676383806,
+      "estimated_replay_bytes": 25000000,
+      "estimated_replay_mib": 23.84185791015625,
+      "runs": 1,
+      "seeds": [
+        2026
+      ],
+      "completion_rate": 1.0,
+      "std_completion_rate": 0.0,
+      "mean_shots": 20.41,
+      "std_mean_shots": 0.0,
+      "representative_run": "artifacts/rl/tune-20261214T100520Z-h1wmv59y/grid-20261214T100855Z-pme40bxb",
+      "representative_seed": 2026
+    }
+  ],
+  "ranked": [
+    {
+      "learning_rate": 0.0005,
+      "batch_size": 64,
+      "replay_capacity": 20000,
+      "train_every": 4,
+      "target_sync_interval": 500,
+      "mean_training_seconds": 208.1535814444845,
+      "mean_optimizer_steps": 59873,
+      "mean_steps_per_second": 1153.2444351651463,
+      "estimated_replay_bytes": 25000000,
+      "estimated_replay_mib": 23.84185791015625,
+      "runs": 3,
+      "seeds": [
+        2026,
+        2027,
+        2028
+      ],
+      "completion_rate": 1.0,
+      "std_completion_rate": 0.0,
+      "mean_shots": 19.793333333333333,
+      "std_mean_shots": 0.3951652256405601,
+      "representative_run": "artifacts/rl/tune-20261214T100520Z-h1wmv59y/grid-20261214T101230Z-olgvc_mb",
+      "representative_seed": 2026
+    },
+    {
+      "learning_rate": 0.0005,
+      "batch_size": 64,
+      "replay_capacity": 20000,
+      "train_every": 4,
+      "target_sync_interval": 100,
+      "mean_training_seconds": 203.20953599972805,
+      "mean_optimizer_steps": 59873,
+      "mean_steps_per_second": 1183.2319750021456,
+      "estimated_replay_bytes": 25000000,
+      "estimated_replay_mib": 23.84185791015625,
+      "runs": 3,
+      "seeds": [
+        2026,
+        2027,
+        2028
+      ],
+      "completion_rate": 1.0,
+      "std_completion_rate": 0.0,
+      "mean_shots": 20.303333333333335,
+      "std_mean_shots": 0.15456030825826125,
+      "representative_run": "artifacts/rl/tune-20261214T100520Z-h1wmv59y/repeat-20261214T102343Z-u10iamci",
+      "representative_seed": 2027
+    }
+  ]
+}

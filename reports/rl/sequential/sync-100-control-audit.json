@@ -1,0 +1,57 @@
+[
+  {
+    "seed": 2026,
+    "source_runs": [
+      "artifacts/rl/tune-20261214T061626Z-wxaq7rwb/grid-20261214T061626Z-qnqyp7bx",
+      "artifacts/rl/tune-20261214T091940Z-h82meif9/grid-20261214T091940Z-syxvs325",
+      "artifacts/rl/tune-20261214T100520Z-h1wmv59y/grid-20261214T100520Z-76wy5ajt"
+    ],
+    "recorded_configs_identical": true,
+    "prior_two_validation_csvs_identical": true,
+    "latest_validation_csv_identical_to_previous": false,
+    "first_logged_training_difference_ignoring_timing": [
+      "18",
+      "604",
+      "604",
+      [
+        "mean_loss"
+      ]
+    ],
+    "first_training_shot_count_difference": [
+      "295",
+      "9480",
+      "9483",
+      "33",
+      "36"
+    ],
+    "first_validation_step_with_changed_board_result": 12000
+  },
+  {
+    "seed": 2027,
+    "source_runs": [
+      "artifacts/rl/tune-20261214T061626Z-wxaq7rwb/repeat-20261214T063526Z-wst2g8cr",
+      "artifacts/rl/tune-20261214T091940Z-h82meif9/repeat-20261214T093839Z-tqpm3ao4",
+      "artifacts/rl/tune-20261214T100520Z-h1wmv59y/repeat-20261214T102343Z-u10iamci"
+    ],
+    "recorded_configs_identical": true,
+    "prior_two_validation_csvs_identical": true,
+    "latest_validation_csv_identical_to_previous": true,
+    "first_logged_training_difference_ignoring_timing": null,
+    "first_training_shot_count_difference": null,
+    "first_validation_step_with_changed_board_result": null
+  },
+  {
+    "seed": 2028,
+    "source_runs": [
+      "artifacts/rl/tune-20261214T061626Z-wxaq7rwb/repeat-20261214T063902Z-n7jr6lcb",
+      "artifacts/rl/tune-20261214T091940Z-h82meif9/repeat-20261214T094221Z-8mmetx93",
+      "artifacts/rl/tune-20261214T100520Z-h1wmv59y/repeat-20261214T102736Z-2amlmh_x"
+    ],
+    "recorded_configs_identical": true,
+    "prior_two_validation_csvs_identical": true,
+    "latest_validation_csv_identical_to_previous": true,
+    "first_logged_training_difference_ignoring_timing": null,
+    "first_training_shot_count_difference": null,
+    "first_validation_step_with_changed_board_result": null
+  }
+]

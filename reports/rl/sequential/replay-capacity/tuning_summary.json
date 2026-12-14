@@ -1,0 +1,120 @@
+{
+  "grid": [
+    {
+      "learning_rate": 0.0005,
+      "batch_size": 64,
+      "replay_capacity": 100000,
+      "train_every": 4,
+      "target_sync_interval": 100,
+      "mean_training_seconds": 205.08928479172755,
+      "mean_optimizer_steps": 59873,
+      "mean_steps_per_second": 1170.2220339971686,
+      "estimated_replay_bytes": 125000000,
+      "estimated_replay_mib": 119.20928955078125,
+      "runs": 1,
+      "seeds": [
+        2026
+      ],
+      "completion_rate": 1.0,
+      "std_completion_rate": 0.0,
+      "mean_shots": 19.77,
+      "std_mean_shots": 0.0,
+      "representative_run": "artifacts/rl/tune-20261214T061626Z-wxaq7rwb/grid-20261214T062400Z-ji17w6ff",
+      "representative_seed": 2026
+    },
+    {
+      "learning_rate": 0.0005,
+      "batch_size": 64,
+      "replay_capacity": 20000,
+      "train_every": 4,
+      "target_sync_interval": 100,
+      "mean_training_seconds": 209.25277578740497,
+      "mean_optimizer_steps": 59873,
+      "mean_steps_per_second": 1146.938190410594,
+      "estimated_replay_bytes": 25000000,
+      "estimated_replay_mib": 23.84185791015625,
+      "runs": 1,
+      "seeds": [
+        2026
+      ],
+      "completion_rate": 1.0,
+      "std_completion_rate": 0.0,
+      "mean_shots": 19.9,
+      "std_mean_shots": 0.0,
+      "representative_run": "artifacts/rl/tune-20261214T061626Z-wxaq7rwb/grid-20261214T061626Z-qnqyp7bx",
+      "representative_seed": 2026
+    },
+    {
+      "learning_rate": 0.0005,
+      "batch_size": 64,
+      "replay_capacity": 50000,
+      "train_every": 4,
+      "target_sync_interval": 100,
+      "mean_training_seconds": 206.27450222313928,
+      "mean_optimizer_steps": 59873,
+      "mean_steps_per_second": 1163.4981416189669,
+      "estimated_replay_bytes": 62500000,
+      "estimated_replay_mib": 59.604644775390625,
+      "runs": 1,
+      "seeds": [
+        2026
+      ],
+      "completion_rate": 1.0,
+      "std_completion_rate": 0.0,
+      "mean_shots": 20.62,
+      "std_mean_shots": 0.0,
+      "representative_run": "artifacts/rl/tune-20261214T061626Z-wxaq7rwb/grid-20261214T062013Z-hdl3tqje",
+      "representative_seed": 2026
+    }
+  ],
+  "ranked": [
+    {
+      "learning_rate": 0.0005,
+      "batch_size": 64,
+      "replay_capacity": 20000,
+      "train_every": 4,
+      "target_sync_interval": 100,
+      "mean_training_seconds": 202.73421704341794,
+      "mean_optimizer_steps": 59873,
+      "mean_steps_per_second": 1184.4252427442761,
+      "estimated_replay_bytes": 25000000,
+      "estimated_replay_mib": 23.84185791015625,
+      "runs": 3,
+      "seeds": [
+        2026,
+        2027,
+        2028
+      ],
+      "completion_rate": 1.0,
+      "std_completion_rate": 0.0,
+      "mean_shots": 20.196666666666665,
+      "std_mean_shots": 0.25381533094402,
+      "representative_run": "artifacts/rl/tune-20261214T061626Z-wxaq7rwb/grid-20261214T061626Z-qnqyp7bx",
+      "representative_seed": 2026
+    },
+    {
+      "learning_rate": 0.0005,
+      "batch_size": 64,
+      "replay_capacity": 100000,
+      "train_every": 4,
+      "target_sync_interval": 100,
+      "mean_training_seconds": 203.07630746404175,
+      "mean_optimizer_steps": 59873,
+      "mean_steps_per_second": 1181.8801516177577,
+      "estimated_replay_bytes": 125000000,
+      "estimated_replay_mib": 119.20928955078125,
+      "runs": 3,
+      "seeds": [
+        2026,
+        2027,
+        2028
+      ],
+      "completion_rate": 1.0,
+      "std_completion_rate": 0.0,
+      "mean_shots": 20.650000000000002,
+      "std_mean_shots": 0.6256729710213379,
+      "representative_run": "artifacts/rl/tune-20261214T061626Z-wxaq7rwb/grid-20261214T062400Z-ji17w6ff",
+      "representative_seed": 2026
+    }
+  ]
+}

@@ -68,13 +68,22 @@ def _measure(config: TrainingConfig, *, repeats: int, warmup_steps: int, threads
         "median_seconds": median(row["seconds"] for row in rows),
         "median_steps_per_second": median(row["steps_per_second"] for row in rows),
         "median_optimizer_steps_per_second": median(row["optimizer_steps_per_second"] for row in rows),
+        "max_process_rss_kib": max(row["max_process_rss_kib"] for row in rows),
+        "peak_torch_vram_bytes": max((row["peak_torch_vram_bytes"] for row in rows
+                                      if row["peak_torch_vram_bytes"] is not None), default=None),
     }
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
+    defaults = TrainingConfig()
     parser.add_argument("--device", choices=("cpu", "cuda"), required=True)
     parser.add_argument("--board-size", choices=CONFIGS, default="6x6")
+    parser.add_argument("--hidden-sizes", nargs=2, type=int, metavar=("FIRST", "SECOND"),
+                        default=defaults.hidden_sizes)
+    parser.add_argument("--learning-rate", type=float, default=defaults.learning_rate)
+    parser.add_argument("--batch-size", type=int, default=defaults.batch_size)
+    parser.add_argument("--target-sync-interval", type=int, default=defaults.target_sync_interval)
     parser.add_argument("--env-steps", type=int, default=8000)
     parser.add_argument("--warmup-env-steps", type=int, default=768)
     parser.add_argument("--repeats", type=int, default=3)
@@ -82,7 +91,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--seed", type=int, default=2026)
     parser.add_argument("--output-dir", type=Path, default=DEFAULT_OUTPUT)
     args = parser.parse_args(argv)
-    config = TrainingConfig(board_size=args.board_size, device=args.device, max_env_steps=args.env_steps, seed=args.seed)
+    config = TrainingConfig(board_size=args.board_size, device=args.device, max_env_steps=args.env_steps,
+                            seed=args.seed, hidden_sizes=args.hidden_sizes, learning_rate=args.learning_rate,
+                            target_sync_interval=args.target_sync_interval, batch_size=args.batch_size)
     result = benchmark_device(config, repeats=args.repeats, warmup_steps=args.warmup_env_steps, threads=args.threads)
     output = create_run_dir(args.output_dir, f"benchmark-{args.device}") / "benchmark.json"
     write_json(output, result)

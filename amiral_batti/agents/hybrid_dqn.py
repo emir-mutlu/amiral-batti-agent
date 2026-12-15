@@ -9,21 +9,18 @@ from ..observation import Observation
 from ..rl.checkpoint import DQNModelBundle, load_model_bundle
 from ..rl.csp_features import HybridObservationEncoder
 from ..rl.encoder import HYBRID_ENCODER, feature_dimensions
-from ..rl.environment import action_to_cell
-from ..rl.policy import select_action
-from .base import Agent
+from .dqn import MaskedDQNAgent
 
 
-class HybridDQNAgent(Agent):
+class HybridDQNAgent(MaskedDQNAgent):
     name = "hybrid_dqn"
 
-    def __init__(self, bundle: DQNModelBundle):
-        super().__init__(seed=0)
+    def __init__(self, bundle: DQNModelBundle, *, capture_decisions: bool = False):
         if bundle.encoder != HYBRID_ENCODER:
             raise ValueError("HybridDQNAgent için hibrit checkpoint gerekir.")
         if (bundle.model.input_dim, bundle.model.num_actions) != feature_dimensions(bundle.board_size, bundle.encoder):
             raise ValueError("Hibrit model boyutları encoder ile eşleşmiyor.")
-        self.model = bundle.model
+        super().__init__(bundle.model, capture_decisions=capture_decisions)
         self.encoder = HybridObservationEncoder()
 
     @classmethod
@@ -33,6 +30,5 @@ class HybridDQNAgent(Agent):
     def select_shot(self, observation: Observation) -> Cell:
         if observation.size ** 2 != self.model.num_actions:
             raise ValueError("Gözlem boyutu hibrit modelle eşleşmiyor.")
-        features, mask = self.encoder(observation)
-        action = select_action(self.model, features, mask, epsilon=0.0, rng=self.rng)
-        return action_to_cell(action, observation.size)
+        features, mask, method = self.encoder.encode_with_method(observation)
+        return self._choose_shot(observation, features, mask, method)

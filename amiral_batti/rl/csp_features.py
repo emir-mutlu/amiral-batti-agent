@@ -181,7 +181,12 @@ class HybridObservationEncoder:
         self.provider = CSPFeatureProvider() if provider is None else provider
 
     def __call__(self, observation: Observation) -> tuple[torch.Tensor, torch.Tensor]:
+        features, mask, _ = self.encode_with_method(observation)
+        return features, mask
+
+    def encode_with_method(self, observation: Observation) -> tuple[torch.Tensor, torch.Tensor, str]:
+        """Expose the method from the same provider call that builds the feature tensor."""
         base, mask = encode_observation(observation)
-        _, values = self.provider.resolve(observation)
+        method, values = self.provider.resolve(observation)
         csp = torch.tensor(values, dtype=torch.float32, device="cpu")
-        return torch.cat((base, csp)), mask
+        return torch.cat((base, csp)), mask, method

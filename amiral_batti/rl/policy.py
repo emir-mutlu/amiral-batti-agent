@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from math import isfinite
 from numbers import Real
 from random import Random
@@ -18,6 +19,7 @@ def select_action(
     *,
     epsilon: float,
     rng: Random,
+    on_scores: Callable[[list[float]], None] | None = None,
 ) -> int:
     """Select a shot index from the encoder's CPU outputs."""
     if isinstance(epsilon, bool) or not isinstance(epsilon, Real) or not 0 <= epsilon <= 1:
@@ -42,4 +44,7 @@ def select_action(
     if not all(isfinite(q_values[action]) for action in legal_actions):
         raise FloatingPointError("Yasal atışların Q değerleri sonlu olmalıdır.")
     # Both nonzero and max preserve the first legal index on ties.
-    return max(legal_actions, key=q_values.__getitem__)
+    action = max(legal_actions, key=q_values.__getitem__)
+    if on_scores is not None:
+        on_scores(q_values)
+    return action

@@ -2,21 +2,21 @@
 
 from __future__ import annotations
 
-from dataclasses import asdict
+from dataclasses import asdict, dataclass
 import os
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
 import torch
 
-from ..config import get_config
-from ..observation import Observation
+from .csp_features import encoder_metadata
 from .device import resolve_device
-from .encoder import encode_observation
+from .encoder import HYBRID_ENCODER, NORMAL_ENCODER, feature_dimensions
 from .network import DEFAULT_HIDDEN_SIZES, QNetwork, normalize_hidden_sizes
 from .training import TrainingConfig, TrainingState, create_training_state, epsilon_at_step
 
-_SCHEMA = 1
+_NORMAL_SCHEMA = 1
+_HYBRID_SCHEMA = 2
 _COUNTERS = (
     "episodes", "env_steps", "completed_shots", "completed_reward", "loss_sum", "training_seconds",
     "validation_seconds", "recent_shots", "last_eval_step", "validations_without_improvement",
@@ -40,7 +40,8 @@ def _atomic_save(path: Path, payload: dict) -> None:
 
 def _read(path: Path, kind: str) -> dict:
     payload = torch.load(path, map_location="cpu", weights_only=True)
-    if not isinstance(payload, dict) or payload.get("schema") != _SCHEMA or payload.get("kind") != kind:
+    if (not isinstance(payload, dict) or type(payload.get("schema")) is not int
+            or payload["schema"] not in (_NORMAL_SCHEMA, _HYBRID_SCHEMA) or payload.get("kind") != kind):
         raise ValueError(f"{kind} checkpoint türü veya şema sürümü geçersiz.")
     fields = (
         {"board_size", "dimensions", "weights", "metadata"} if kind == "model" else {
@@ -64,22 +65,44 @@ def _validate_weights(model: QNetwork, weights: dict) -> None:
             raise ValueError(f"Checkpoint tensör biçimi geçersiz: {name}")
 
 
-def _dimensions(board_size: str) -> tuple[int, int]:
-    game = get_config(board_size)
-    features, _ = encode_observation(Observation(game.size, game.ship_lengths))
-    return features.numel(), game.num_cells
+def _read_encoder(payload: dict) -> str:
+    if payload["schema"] == _NORMAL_SCHEMA:
+        if "feature_spec" in payload:
+            raise ValueError("Normal checkpoint şemasında feature_spec beklenmiyor.")
+        return NORMAL_ENCODER
+    if payload.get("feature_spec") != encoder_metadata(HYBRID_ENCODER):
+        raise ValueError("Hibrit checkpoint encoder profili geçersiz veya desteklenmiyor.")
+    config = payload if payload["kind"] == "model" else payload["config"]
+    if not isinstance(config, dict) or config.get("hidden_sizes") is None:
+        raise ValueError("Hibrit checkpoint hidden_sizes alanı eksik.")
+    return HYBRID_ENCODER
+
+
+def _checkpoint_format(encoder: str) -> dict:
+    spec = encoder_metadata(encoder)
+    if encoder == NORMAL_ENCODER:
+        return {"schema": _NORMAL_SCHEMA}
+    return {"schema": _HYBRID_SCHEMA, "feature_spec": spec}
+
+
+@dataclass(frozen=True)
+class DQNModelBundle:
+    model: QNetwork
+    board_size: str
+    encoder: str
 
 
 def save_model_checkpoint(
     path: Path, model: QNetwork, board_size: str, *, weights: dict | None = None, metadata: dict | None = None,
+    encoder: str = NORMAL_ENCODER,
 ) -> None:
-    dims = _dimensions(board_size)
+    dims = feature_dimensions(board_size, encoder)
     if dims != (model.input_dim, model.num_actions):
         raise ValueError("Checkpoint modeli tahta boyutuyla eşleşmiyor.")
     weights = model.state_dict() if weights is None else weights
     _validate_weights(model, weights)
     _atomic_save(path, {
-        "schema": _SCHEMA, "kind": "model", "board_size": board_size,
+        **_checkpoint_format(encoder), "kind": "model", "board_size": board_size,
         "dimensions": dims, "hidden_sizes": model.hidden_sizes,
         "weights": {name: value.detach().cpu() for name, value in weights.items()},
         "metadata": metadata or {},
@@ -89,18 +112,35 @@ def save_model_checkpoint(
 def load_model_checkpoint(
     path: Path, *, device: str | torch.device = "cpu", board_size: str | None = None,
 ) -> QNetwork:
+    return _load_model_bundle(path, device=device, board_size=board_size, normal_only=True).model
+
+
+def load_model_bundle(
+    path: Path, *, device: str | torch.device = "cpu", board_size: str | None = None,
+) -> DQNModelBundle:
+    """Load model weights along with the validated encoder contract."""
+    return _load_model_bundle(path, device=device, board_size=board_size, normal_only=False)
+
+
+def _load_model_bundle(
+    path: Path, *, device: str | torch.device, board_size: str | None, normal_only: bool,
+) -> DQNModelBundle:
     payload = _read(path, "model")
+    encoder = _read_encoder(payload)
+    if normal_only and encoder != NORMAL_ENCODER:
+        raise ValueError("Hibrit checkpoint için load_model_bundle kullanılmalıdır.")
     stored_board = payload.get("board_size")
     if not isinstance(stored_board, str) or (board_size is not None and board_size != stored_board):
         raise ValueError("Checkpoint tahta boyutu eşleşmiyor.")
-    dims = _dimensions(stored_board)
+    dims = feature_dimensions(stored_board, encoder)
     if payload.get("dimensions") != dims:
         raise ValueError("Checkpoint model boyutları geçersiz.")
     with torch.random.fork_rng(devices=[]):
         model = QNetwork(*dims, hidden_sizes=normalize_hidden_sizes(payload.get("hidden_sizes", DEFAULT_HIDDEN_SIZES)))
     _validate_weights(model, payload.get("weights"))
     model.load_state_dict(payload["weights"])
-    return model.to(resolve_device(device) if isinstance(device, str) else device).eval()
+    model.to(resolve_device(device) if isinstance(device, str) else device).eval()
+    return DQNModelBundle(model, stored_board, encoder)
 
 
 def save_resume_checkpoint(path: Path, config: TrainingConfig, state: TrainingState) -> None:
@@ -109,8 +149,15 @@ def save_resume_checkpoint(path: Path, config: TrainingConfig, state: TrainingSt
     trainer = state.trainer
     if config.hidden_sizes != trainer.online_network.hidden_sizes:
         raise ValueError("Resume config ağın hidden_sizes ayarıyla eşleşmiyor.")
+    model = trainer.online_network
+    if (config.encoder != state.encoder or (model.input_dim, model.num_actions)
+            != feature_dimensions(config.board_size, config.encoder)):
+        raise ValueError("Resume encoder ayarı veya model boyutları eşleşmiyor.")
+    saved_config = asdict(config)
+    if config.encoder == NORMAL_ENCODER:
+        saved_config.pop("encoder")
     _atomic_save(path, {
-        "schema": _SCHEMA, "kind": "resume", "config": asdict(config), "device": str(trainer.device),
+        **_checkpoint_format(config.encoder), "kind": "resume", "config": saved_config, "device": str(trainer.device),
         "online": trainer.online_network.state_dict(), "target": trainer.target_network.state_dict(),
         "optimizer": trainer.optimizer.state_dict(), "optimizer_steps": state.optimizer_steps,
         "replay": state.replay.state_dict(), "policy_rng": state.policy_rng.getstate(),
@@ -123,7 +170,17 @@ def save_resume_checkpoint(path: Path, config: TrainingConfig, state: TrainingSt
 
 
 def read_resume_config(path: Path) -> TrainingConfig:
-    return TrainingConfig(**_read(path, "resume")["config"])
+    return _resume_config(_read(path, "resume"))
+
+
+def _resume_config(payload: dict) -> TrainingConfig:
+    encoder = _read_encoder(payload)
+    if not isinstance(payload["config"], dict):
+        raise ValueError("Resume config alanı geçersiz.")
+    config = TrainingConfig(**payload["config"])
+    if config.encoder != encoder:
+        raise ValueError("Resume encoder ayarı checkpoint şemasıyla eşleşmiyor.")
+    return config
 
 
 def _validate_adam(trainer: DQNTrainer, optimizer: dict, steps: int) -> None:
@@ -149,7 +206,7 @@ def _validate_adam(trainer: DQNTrainer, optimizer: dict, steps: int) -> None:
 
 def load_resume_checkpoint(path: Path, config: TrainingConfig | None = None) -> tuple[TrainingConfig, TrainingState]:
     payload = _read(path, "resume")
-    saved_config = TrainingConfig(**payload["config"])
+    saved_config = _resume_config(payload)
     config = saved_config if config is None else config
     saved = asdict(saved_config)
     for name, value in asdict(config).items():

@@ -20,6 +20,8 @@ from amiral_batti.config import CONFIGS, get_config
 from amiral_batti.rl.checkpoint import (
     load_resume_checkpoint, read_resume_config, save_model_checkpoint, save_resume_checkpoint,
 )
+from amiral_batti.rl.csp_features import encoder_metadata
+from amiral_batti.rl.encoder import ENCODERS
 from amiral_batti.rl.training import TrainingConfig, create_training_state, epsilon_at_step, run_training, seed_manifest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -53,6 +55,7 @@ def cpu_threads(threads: int | None):
 
 def add_training_arguments(parser: argparse.ArgumentParser) -> None:
     add_thread_argument(parser)
+    add_encoder_argument(parser)
     parser.add_argument("--board-size", choices=CONFIGS, default=argparse.SUPPRESS)
     parser.add_argument("--device", choices=("cpu", "cuda", "auto"), default=argparse.SUPPRESS)
     parser.add_argument("--hidden-sizes", nargs=2, type=int, metavar=("FIRST", "SECOND"), default=argparse.SUPPRESS)
@@ -70,9 +73,15 @@ def add_training_arguments(parser: argparse.ArgumentParser) -> None:
                           const=None, default=argparse.SUPPRESS)
 
 
+def add_encoder_argument(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument("--encoder", choices=ENCODERS, default=argparse.SUPPRESS,
+                        help="Observation feature contract. Defaults to observation-v1 for new runs.")
+
+
 def config_from_args(args: argparse.Namespace, base: TrainingConfig | None = None) -> TrainingConfig:
     names = {field.name for field in fields(TrainingConfig)}
-    return replace(base or TrainingConfig(), **{key: value for key, value in vars(args).items() if key in names})
+    overrides = {key: value for key, value in vars(args).items() if key in names}
+    return TrainingConfig(**overrides) if base is None else replace(base, **overrides)
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
@@ -114,6 +123,7 @@ def run_metadata(config: TrainingConfig, state) -> dict:
     network = state.trainer.online_network
     return {
         "training": asdict(config), "device": str(state.trainer.device), "threads": torch.get_num_threads(),
+        "feature_spec": encoder_metadata(config.encoder),
         "model_dimensions": [network.input_dim, network.num_actions],
         "hidden_sizes": network.hidden_sizes,
         "num_parameters": sum(parameter.numel() for parameter in network.parameters() if parameter.requires_grad),
@@ -177,6 +187,7 @@ def run_experiment(
             save_model_checkpoint(
                 run_dir / "best_model.pt", network, config.board_size, weights=current.best_weights,
                 metadata={"validation": current.best, "hyperparameters": current.best.get("hyperparameters", asdict(config))},
+                encoder=config.encoder,
             )
 
     with ((run_dir / "train_metrics.csv").open("w", newline="", encoding="utf-8") as train_file,
@@ -220,7 +231,8 @@ def run_experiment(
         run_training(config, state, on_episode=on_episode, on_validation=on_validation, stop_requested=stop_requested)
         save_boundary(state)
 
-    save_model_checkpoint(run_dir / "model.pt", network, config.board_size, metadata={"episode": state.episodes})
+    save_model_checkpoint(run_dir / "model.pt", network, config.board_size, encoder=config.encoder,
+                          metadata={"episode": state.episodes})
     summary = {
         "device": str(state.trainer.device), "threads": metadata["threads"], "stop_reason": state.stop_reason,
         "hidden_sizes": network.hidden_sizes, "num_parameters": metadata["num_parameters"],
@@ -233,6 +245,8 @@ def run_experiment(
         "steps_per_second": state.env_steps / state.training_seconds if state.training_seconds else 0.0,
         "best_validation": state.best, "hyperparameters": asdict(config), "resume_env_steps": last_saved,
     }
+    if state.csp_metrics is not None:
+        summary["csp_metrics"] = state.csp_metrics
     write_json(run_dir / "summary.json", summary)
     return summary
 

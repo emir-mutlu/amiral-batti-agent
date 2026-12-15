@@ -11,14 +11,16 @@ import torch
 
 from ..config import get_config
 from ..generator import board_seed
-from ..observation import Observation
+from .csp_features import HybridObservationEncoder
 from .device import resolve_device
-from .encoder import encode_observation
+from .encoder import ENCODERS, HYBRID_ENCODER, NORMAL_ENCODER, encode_observation, feature_dimensions
 from .environment import BattleshipEnv
 from .network import DEFAULT_HIDDEN_SIZES, QNetwork, normalize_hidden_sizes
 from .policy import select_action
 from .replay_buffer import ReplayBuffer, Transition
 from .trainer import DQNTrainer
+
+_HYBRID_WIDTHS = {6: 64, 8: 128, 10: 256}
 
 
 @dataclass(frozen=True)
@@ -46,11 +48,18 @@ class TrainingConfig:
     eval_every_steps: int | None = None
     early_stopping_patience: int = 0
     max_grad_norm: float | None = None
-    hidden_sizes: tuple[int, int] = DEFAULT_HIDDEN_SIZES
+    hidden_sizes: tuple[int, int] | None = None
+    encoder: str = NORMAL_ENCODER
 
     def __post_init__(self) -> None:
-        object.__setattr__(self, "hidden_sizes", normalize_hidden_sizes(self.hidden_sizes))
+        if self.encoder not in ENCODERS:
+            raise ValueError(f"Bilinmeyen encoder: {self.encoder!r}")
         game = get_config(self.board_size)
+        sizes = self.hidden_sizes
+        if sizes is None:
+            width = _HYBRID_WIDTHS[game.size]
+            sizes = (width, width) if self.encoder == HYBRID_ENCODER else DEFAULT_HIDDEN_SIZES
+        object.__setattr__(self, "hidden_sizes", normalize_hidden_sizes(sizes))
         positive = (
             self.episodes, self.batch_size, self.replay_capacity, self.train_every,
             self.epsilon_decay_steps, self.target_sync_interval, self.eval_episodes, self.eval_every,
@@ -100,6 +109,8 @@ class TrainingState:
     validations_without_improvement: int = 0
     at_boundary: bool = True
     stop_reason: str = ""
+    encoder: str = NORMAL_ENCODER
+    csp_metrics: dict | None = None
 
     @property
     def optimizer_steps(self) -> int:
@@ -126,13 +137,12 @@ def seed_manifest(board_size: str, seed: int, count: int, split: str) -> tuple[s
 
 def create_training_state(config: TrainingConfig) -> TrainingState:
     device = resolve_device(config.device)
-    game = get_config(config.board_size)
-    features, _ = encode_observation(Observation(game.size, game.ship_lengths))
+    input_dim, num_actions = feature_dimensions(config.board_size, config.encoder)
     model_seed = Random(f"model:{config.seed}").getrandbits(63)
     with torch.random.fork_rng(devices=[]):
         generator = torch.Generator(device="cpu").manual_seed(model_seed)
         torch.set_rng_state(generator.get_state())
-        network = QNetwork(features.numel(), game.num_cells, config.hidden_sizes)
+        network = QNetwork(input_dim, num_actions, config.hidden_sizes)
     trainer = DQNTrainer(
         network, device=device, gamma=config.gamma, learning_rate=config.learning_rate,
         target_sync_interval=config.target_sync_interval, max_grad_norm=config.max_grad_norm,
@@ -140,14 +150,21 @@ def create_training_state(config: TrainingConfig) -> TrainingState:
     replay = ReplayBuffer(
         config.replay_capacity, network.input_dim, network.num_actions, rng=Random(f"replay:{config.seed}"),
     )
-    return TrainingState(trainer, replay, Random(f"policy:{config.seed}"))
+    return TrainingState(trainer, replay, Random(f"policy:{config.seed}"), encoder=config.encoder)
 
 
 @torch.no_grad()
-def evaluate_model(model: QNetwork, board_size: str, seeds: tuple[str, ...], *, max_shots: int | None = None) -> list[dict]:
+def evaluate_model(
+    model: QNetwork, board_size: str, seeds: tuple[str, ...], *, max_shots: int | None = None,
+    encoder: HybridObservationEncoder | None = None,
+) -> list[dict]:
     """Play a fixed manifest without sampling from training RNGs."""
     if not seeds:
         raise ValueError("Değerlendirme manifesti boş olamaz.")
+    feature_mode = NORMAL_ENCODER if encoder is None else HYBRID_ENCODER
+    if (model.input_dim, model.num_actions) != feature_dimensions(board_size, feature_mode):
+        raise ValueError("Değerlendirme encoder boyutları ağla eşleşmiyor.")
+    encode = encode_observation if encoder is None else encoder
     env = BattleshipEnv(get_config(board_size), max_shots=max_shots)
     rng = Random(0)
     was_training = model.training
@@ -158,7 +175,7 @@ def evaluate_model(model: QNetwork, board_size: str, seeds: tuple[str, ...], *, 
             observation, _ = env.reset(seed=seed)
             total_reward = 0.0
             while True:
-                features, mask = encode_observation(observation)
+                features, mask = encode(observation)
                 action = select_action(model, features, mask, epsilon=0.0, rng=rng)
                 observation, reward, terminated, truncated, info = env.step(action)
                 total_reward += reward
@@ -209,14 +226,23 @@ def run_training(
     state = create_training_state(config) if state is None else state
     if not state.at_boundary:
         raise ValueError("Eğitim yalnız episode sınırından devam edebilir.")
+    if state.encoder != config.encoder:
+        raise ValueError("Eğitim encoder ayarı mevcut durumla eşleşmiyor.")
     game = get_config(config.board_size)
     env = BattleshipEnv(game, max_shots=config.max_shots)
     validation_seeds = seed_manifest(config.board_size, config.eval_seed, config.eval_episodes, "validation")
     state.stop_reason = ""
+    hybrid = HybridObservationEncoder() if config.encoder == HYBRID_ENCODER else None
+    evaluation_encoder = HybridObservationEncoder() if hybrid is not None and validate else None
+    encode = encode_observation if hybrid is None else hybrid
+    evaluation_options = {"encoder": evaluation_encoder} if evaluation_encoder is not None else {}
 
     def validation(episode: int) -> None:
         started = perf_counter()
-        rows = evaluate_model(state.trainer.online_network, config.board_size, validation_seeds, max_shots=config.max_shots)
+        rows = evaluate_model(
+            state.trainer.online_network, config.board_size, validation_seeds, max_shots=config.max_shots,
+            **evaluation_options,
+        )
         improved = record_validation(state, episode, rows)
         if improved:
             state.best["hyperparameters"] = asdict(config)
@@ -236,7 +262,7 @@ def run_training(
         started = perf_counter()
         seed = f"train:{board_seed(config.seed, game, episode - 1)}"
         observation, _ = env.reset(seed=seed)
-        features, mask = encode_observation(observation)
+        features, mask = encode(observation)
         shots, reward_sum, losses = 0, 0.0, []
         epsilon_start = epsilon_at_step(config, state.env_steps)
         elapsed = 0.0
@@ -244,7 +270,7 @@ def run_training(
             epsilon = epsilon_at_step(config, state.env_steps)
             action = select_action(state.trainer.online_network, features, mask, epsilon=epsilon, rng=state.policy_rng)
             observation, reward, terminated, truncated, _ = env.step(action)
-            next_features, next_mask = encode_observation(observation)
+            next_features, next_mask = encode(observation)
             state.replay.push(Transition(
                 features, action, reward, next_features, terminated, truncated, next_mask, action_mask=mask,
             ))
@@ -305,4 +331,9 @@ def run_training(
             break
     if not state.stop_reason:
         state.stop_reason = "step_budget" if step_budget_reached() else "episode_budget"
+    state.csp_metrics = None if hybrid is None else {
+        "scope": "current run_training invocation",
+        "training": hybrid.provider.metrics(),
+        "validation": evaluation_encoder.provider.metrics() if evaluation_encoder is not None else None,
+    }
     return state

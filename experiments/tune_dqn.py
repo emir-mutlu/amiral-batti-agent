@@ -11,12 +11,15 @@ from pathlib import Path
 import shutil
 from statistics import mean, pstdev
 
-from amiral_batti.config import CONFIGS, get_config
+from amiral_batti.config import CONFIGS
+from amiral_batti.rl.csp_features import encoder_metadata
 from amiral_batti.rl.device import resolve_device
+from amiral_batti.rl.encoder import feature_dimensions
 from amiral_batti.rl.network import count_parameters, normalize_hidden_sizes
 from amiral_batti.rl.training import TrainingConfig, validation_rank
 from experiments.train_dqn import (
-    DEFAULT_OUTPUT, add_thread_argument, cpu_threads, create_run_dir, run_experiment, stop_on_sigint, write_json,
+    DEFAULT_OUTPUT, add_encoder_argument, add_thread_argument, cpu_threads, create_run_dir, run_experiment,
+    stop_on_sigint, write_json,
 )
 
 GRID_FIELDS = ("learning_rate", "batch_size", "replay_capacity", "train_every", "target_sync_interval", "hidden_sizes")
@@ -29,9 +32,8 @@ def _combination_key(row: dict) -> tuple:
 
 def _replay_bytes(config: TrainingConfig) -> int:
     """Estimate preallocated CPU replay tensor bytes, excluding process overhead."""
-    board = get_config(config.board_size)
-    features = 4 * board.num_cells + board.size
-    return config.replay_capacity * (2 * features * 4 + board.num_cells + 8 + 4 + 2)
+    features, actions = feature_dimensions(config.board_size, config.encoder)
+    return config.replay_capacity * (2 * features * 4 + actions + 8 + 4 + 2)
 
 
 def aggregate_runs(rows: list[dict]) -> list[dict]:
@@ -85,15 +87,14 @@ def grid_search(base: TrainingConfig, combinations, seeds, output: Path, *, repe
     candidate_configs = {
         key: replace(base, **dict(zip(GRID_FIELDS, key))) for key in combinations
     }
-    board = get_config(base.board_size)
-    input_dim = 4 * board.num_cells + board.size
+    input_dim, num_actions = feature_dimensions(base.board_size, base.encoder)
     if any(type(seed) is not int or seed < 0 for seed in (*seeds, *repeat_seeds)):
         raise ValueError("Grid tohumları negatif olmayan tam sayı olmalıdır.")
     columns = (
         "stage", "learning_rate", "batch_size", "seed", "env_steps", "optimizer_steps", "best_episode",
         "completion_rate", "mean_shots", "run_dir", "replay_capacity", "train_every", "target_sync_interval",
         "training_seconds", "steps_per_second", "estimated_replay_bytes", "estimated_replay_mib",
-        "hidden_sizes", "num_parameters",
+        "hidden_sizes", "num_parameters", "encoder",
     )
     rows = []
 
@@ -121,7 +122,8 @@ def grid_search(base: TrainingConfig, combinations, seeds, output: Path, *, repe
                         "best_episode": best["episode"], "completion_rate": best["completion_rate"],
                         "mean_shots": best["mean_shots"], "run_dir": str(run_dir),
                         "estimated_replay_bytes": replay_bytes, "estimated_replay_mib": replay_bytes / 1024**2,
-                        "num_parameters": count_parameters(input_dim, board.num_cells, config.hidden_sizes),
+                        "num_parameters": count_parameters(input_dim, num_actions, config.hidden_sizes),
+                        "encoder": config.encoder,
                     }
                     rows.append(row)
                     writer.writerow({**row, "hidden_sizes": json.dumps(config.hidden_sizes)})
@@ -139,13 +141,16 @@ def grid_search(base: TrainingConfig, combinations, seeds, output: Path, *, repe
         else:
             ranked = grid_scores
 
-    write_json(output / "tuning_summary.json", {"grid": grid_scores, "ranked": ranked})
+    write_json(output / "tuning_summary.json", {
+        "grid": grid_scores, "ranked": ranked, "feature_spec": encoder_metadata(base.encoder),
+    })
     best = ranked[0]
     run_dir = Path(best["representative_run"])
     config = replace(candidate_configs[_combination_key(best)], seed=best["representative_seed"])
     write_json(output / "best_config.json", {
         "hyperparameters": vars(config), "validation": best, "seeds": seeds, "repeat_seeds": repeat_seeds,
         "validation_every_steps": config.eval_every_steps, "requested_device": requested_device,
+        "feature_spec": encoder_metadata(config.encoder),
     })
     temporary = output / ".best_model.pt.tmp"
     try:
@@ -159,6 +164,7 @@ def grid_search(base: TrainingConfig, combinations, seeds, output: Path, *, repe
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     add_thread_argument(parser)
+    add_encoder_argument(parser)
     defaults = TrainingConfig()
     parser.add_argument("--board-size", choices=CONFIGS, default=defaults.board_size)
     parser.add_argument("--device", choices=("cpu", "cuda", "auto"), default="cpu")
@@ -182,7 +188,7 @@ def main(argv: list[str] | None = None) -> int:
     base = TrainingConfig(board_size=args.board_size, device=args.device,
                           max_env_steps=args.env_steps, eval_every_steps=args.validation_every_steps,
                           eval_seed=args.eval_seed, eval_episodes=args.eval_episodes,
-                          epsilon_decay_steps=args.epsilon_decay_steps)
+                          epsilon_decay_steps=args.epsilon_decay_steps, encoder=getattr(args, "encoder", defaults.encoder))
     sizes = [normalize_hidden_sizes((width, width)) for width in args.hidden_widths] if args.hidden_widths else [base.hidden_sizes]
     output = create_run_dir(args.output_dir, "tune")
     print(output, flush=True)

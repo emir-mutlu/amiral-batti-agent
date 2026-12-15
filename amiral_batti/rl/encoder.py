@@ -8,6 +8,7 @@ from functools import lru_cache
 import torch
 
 from ..board import all_cells
+from ..config import get_config
 from ..observation import CellState, Observation
 from .environment import cell_to_action
 
@@ -17,6 +18,20 @@ CELL_CHANNELS = {
     CellState.HIT: 2,
     CellState.SUNK: 3,
 }
+
+NORMAL_ENCODER = "observation-v1"
+HYBRID_ENCODER = "observation-csp-v1"
+ENCODERS = (NORMAL_ENCODER, HYBRID_ENCODER)
+
+
+def feature_dimensions(board_size: str, encoder: str = NORMAL_ENCODER) -> tuple[int, int]:
+    """Determine network dimensions without encoding or solving an observation."""
+    if encoder not in ENCODERS:
+        raise ValueError(f"Bilinmeyen encoder: {encoder!r}")
+    game = get_config(board_size)
+    actions = game.num_cells
+    features = len(CELL_CHANNELS) * actions + game.size
+    return features + (actions if encoder == HYBRID_ENCODER else 0), actions
 
 
 @lru_cache(maxsize=32)

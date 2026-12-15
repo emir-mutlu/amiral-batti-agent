@@ -13,8 +13,9 @@ from time import perf_counter
 import torch
 
 from amiral_batti.config import CONFIGS
+from amiral_batti.rl.encoder import HYBRID_ENCODER
 from amiral_batti.rl.training import TrainingConfig, create_training_state, run_training
-from experiments.train_dqn import DEFAULT_OUTPUT, cpu_threads, create_run_dir, run_metadata, write_json
+from experiments.train_dqn import DEFAULT_OUTPUT, add_encoder_argument, cpu_threads, create_run_dir, run_metadata, write_json
 
 
 def benchmark_device(config: TrainingConfig, *, repeats: int, warmup_steps: int, threads: int) -> dict:
@@ -52,6 +53,8 @@ def _measure(config: TrainingConfig, *, repeats: int, warmup_steps: int, threads
             "max_process_rss_kib": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
             "peak_torch_vram_bytes": torch.cuda.max_memory_allocated(device) if device.type == "cuda" else None,
         })
+        if config.encoder == HYBRID_ENCODER:
+            rows[-1]["csp_metrics"] = state.csp_metrics
     result = run_metadata(config, state)
     if device.type == "cuda":
         result["gpu_name"] = torch.cuda.get_device_name(device)
@@ -77,10 +80,10 @@ def _measure(config: TrainingConfig, *, repeats: int, warmup_steps: int, threads
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     defaults = TrainingConfig()
+    add_encoder_argument(parser)
     parser.add_argument("--device", choices=("cpu", "cuda"), required=True)
     parser.add_argument("--board-size", choices=CONFIGS, default="6x6")
-    parser.add_argument("--hidden-sizes", nargs=2, type=int, metavar=("FIRST", "SECOND"),
-                        default=defaults.hidden_sizes)
+    parser.add_argument("--hidden-sizes", nargs=2, type=int, metavar=("FIRST", "SECOND"))
     parser.add_argument("--learning-rate", type=float, default=defaults.learning_rate)
     parser.add_argument("--batch-size", type=int, default=defaults.batch_size)
     parser.add_argument("--target-sync-interval", type=int, default=defaults.target_sync_interval)
@@ -93,7 +96,8 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     config = TrainingConfig(board_size=args.board_size, device=args.device, max_env_steps=args.env_steps,
                             seed=args.seed, hidden_sizes=args.hidden_sizes, learning_rate=args.learning_rate,
-                            target_sync_interval=args.target_sync_interval, batch_size=args.batch_size)
+                            target_sync_interval=args.target_sync_interval, batch_size=args.batch_size,
+                            encoder=getattr(args, "encoder", defaults.encoder))
     result = benchmark_device(config, repeats=args.repeats, warmup_steps=args.warmup_env_steps, threads=args.threads)
     output = create_run_dir(args.output_dir, f"benchmark-{args.device}") / "benchmark.json"
     write_json(output, result)

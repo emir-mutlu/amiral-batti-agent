@@ -9,6 +9,7 @@ import streamlit as st
 
 from amiral_batti.config import CONFIGS
 
+from app.ui.heldout import show_heldout
 from app.ui.components import stat_cards, tr_num
 from app.ui.state import AGENT_SHORT, RESULTS, adversarial_results, board_label, main_results
 
@@ -34,6 +35,12 @@ def percentile(values, q: float) -> float:
     lo, hi = int(k), min(int(k) + 1, len(ordered) - 1)
     return ordered[lo] + (ordered[hi] - ordered[lo]) * (k - lo)
 
+
+view = st.segmented_control("Deney", ["Klasik deneyler", "Eğitilmiş DQN ve klasik ajanlar"], default="Klasik deneyler",
+                            required=True, key="results_view")
+if view == "Eğitilmiş DQN ve klasik ajanlar":
+    show_heldout()
+    st.stop()
 
 results = main_results()
 if not results:
@@ -121,7 +128,7 @@ adv = adversarial_results()
 if adv:
     with st.container(border=True):
         st.markdown("**Ek deney: zor rakip** — gemiler ajanın boş tahtada en düşük olasılık verdiği kenar "
-                    "hücrelerine kaydırılır (aynı 1.000 tohum)")
+                    "hücrelerine kaydırılır (aynı 1.000 seed)")
         adv_rows = []
         for agent in ("random", "hunt_target_plus", "probabilistic", "datagenetics"):
             if (size, agent) not in adv:
@@ -141,5 +148,6 @@ with st.expander("Rapor grafikleri"):
                    ("Zor tahtalar", "zor_tahtalar.png"), ("Örnek sayısı", "ornek_sayisi.png"),
                    ("Çözücü süresi", "cozucu_sure.png"), ("Adım adım oyun", "oyun_adim_adim.png")]
     available = [(t, f) for t, f in figure_tabs if (FIGURES / f).exists()]
-    for tab, (title, name) in zip(st.tabs([t for t, _ in available]), available):
-        tab.image(str(FIGURES / name), width="stretch")
+    if available:
+        for tab, (_, name) in zip(st.tabs([title for title, _ in available]), available):
+            tab.image(str(FIGURES / name), width="stretch")

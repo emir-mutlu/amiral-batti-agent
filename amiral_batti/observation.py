@@ -105,9 +105,14 @@ class Observation:
         return CellState.UNKNOWN
 
     def copy(self) -> "Observation":
+        # Outcomes and placements are immutable. Only the containers need copies.
         clone = Observation(self.size, self.ship_lengths)
-        for outcome in self.history:
-            clone.apply(outcome)
+        clone.misses = self.misses.copy()
+        clone.hits = self.hits.copy()
+        clone.sunk_ships = self.sunk_ships.copy()
+        clone.sunk_cells = self.sunk_cells.copy()
+        clone.history = self.history.copy()
+        clone._shot = self._shot.copy()
         return clone
 
     @classmethod

@@ -87,6 +87,12 @@ def spec_label(spec) -> str:
     return spec if isinstance(spec, str) else spec[0]
 
 
+def run_agent_game(agent, size, placements, agent_seed):
+    """Use a fresh board and reset the agent for each independent game."""
+    session = GameSession(agent, Board(size, placements), agent_seed=agent_seed)
+    return session, session.run()
+
+
 def run_experiment(config: GameConfig, agent_names: Sequence, n_games: int = 1000,
                    base_seed: int = DEFAULT_BASE_SEED, record_dir: str | Path | None = None,
                    record_games: int = 0, progress: bool = False,
@@ -109,8 +115,7 @@ def run_experiment(config: GameConfig, agent_names: Sequence, n_games: int = 100
         seed = board_seed(base_seed, config, index)
         placements = place(config.size, config.ship_lengths, random.Random(seed))
         for name, agent in agents.items():
-            session = GameSession(agent, Board(config.size, placements), agent_seed=f"{seed}:{name}")
-            result = session.run()
+            session, result = run_agent_game(agent, config.size, placements, f"{seed}:{name}")
             rows.append(GameRow(config.name, index, seed, name, result.shots,
                                 result.total_time_ms, result.mean_time_ms, result.max_time_ms))
             if record_dir is not None and index < record_games:
@@ -124,16 +129,17 @@ def run_experiment(config: GameConfig, agent_names: Sequence, n_games: int = 100
 
 
 def _run_chunk(args) -> list[GameRow]:
-    config_name, agents, start, count, base_seed, placement = args
+    config_name, agents, start, count, base_seed, placement, factory = args
     from .config import get_config
     return run_experiment(get_config(config_name), agents, n_games=count, base_seed=base_seed, start=start,
-                          placement=placement)
+                          placement=placement, agent_factory=factory)
 
 
 def run_experiment_parallel(config: GameConfig, agent_names: Sequence, n_games: int = 1000,
                             base_seed: int = DEFAULT_BASE_SEED, workers: int | None = None,
                             chunk_size: int | None = None, progress: bool = False,
-                            start: int = 0, placement: str = "uniform") -> list[GameRow]:
+                            start: int = 0, placement: str = "uniform",
+                            agent_factory: Callable | None = None) -> list[GameRow]:
     """``run_experiment`` ile aynı sonucu, oyunları işlemcilere bölerek daha hızlı üretir.
 
     Her oyunun tahtası ve ajan tohumu oyun numarasından türediği için sonuçlar sıralı
@@ -145,7 +151,7 @@ def run_experiment_parallel(config: GameConfig, agent_names: Sequence, n_games: 
 
     workers = workers or max(1, (os.cpu_count() or 2) - 1)
     chunk_size = chunk_size or max(1, math.ceil(n_games / (workers * 4)))
-    jobs = [(config.name, list(agent_names), start + s, min(chunk_size, n_games - s), base_seed, placement)
+    jobs = [(config.name, list(agent_names), start + s, min(chunk_size, n_games - s), base_seed, placement, agent_factory)
             for s in range(0, n_games, chunk_size)]
     rows: list[GameRow] = []
     t0 = time.perf_counter()

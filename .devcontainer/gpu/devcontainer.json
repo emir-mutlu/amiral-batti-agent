@@ -1,0 +1,26 @@
+{
+  "name": "Amiral Battı (GPU)",
+  "build": {
+    "dockerfile": "../Dockerfile",
+    "context": "../..",
+    "args": {
+      "TORCH_VERSION": "2.12.1+cu130",
+      "TORCH_INDEX_URL": "https://download.pytorch.org/whl/cu130"
+    }
+  },
+  "runArgs": ["--gpus", "all"],
+  "remoteUser": "vscode",
+  "customizations": {
+    "vscode": {
+      "extensions": ["ms-python.python", "ms-python.vscode-pylance"],
+      "settings": {
+        "python.defaultInterpreterPath": "/opt/venv/bin/python"
+      }
+    }
+  },
+  "forwardPorts": [8501],
+  "portsAttributes": {
+    "8501": {"label": "Amiral Battı Streamlit", "onAutoForward": "notify"}
+  },
+  "postCreateCommand": ["/opt/venv/bin/python", "-m", "pip", "install", "-e", ".[dev,app,plots]"]
+}

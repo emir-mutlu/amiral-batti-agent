@@ -6,13 +6,14 @@ import time
 
 import streamlit as st
 
-from amiral_batti.agents import make_agent
 from amiral_batti.agents.probabilistic import EXACT, MONTE_CARLO
 from amiral_batti.board import cell_to_label
 from amiral_batti.game import GameSession
 from amiral_batti.recording import GameRecord
 from amiral_batti.utils import fmt_int
 
+from app.ui.agents import make_game_agent, select_game_models
+from app.ui.decisions import show_checkpoint, show_decision
 from app.ui.board import board_svg, fmt_p, legend_html
 from app.ui.components import banner, board_title, decision_card, fleet_status, game_stats, history_rows, tr_num
 from app.ui.state import (AGENT_SHORT, adversarial_results, board_label, get_settings, heat_map, main_results,
@@ -21,15 +22,18 @@ from app.ui.state import (AGENT_SHORT, adversarial_results, board_label, get_set
 SPEEDS = {"Yavaş": 0.6, "Normal": 0.28, "Hızlı": 0.08}
 
 settings = get_settings()
+models, (release,) = select_game_models("live", settings.config_name, settings.agent_name)
+game_key = (*settings.game_key, *models)
 
 
 def new_game() -> None:
     board = make_board(settings.config_name, settings.board_seed, settings.placement)
-    st.session_state.live = GameSession(make_agent(settings.agent_name), board, agent_seed=settings.agent_seed)
-    st.session_state.live_key = settings.game_key
+    st.session_state.live = GameSession(make_game_agent(settings.agent_name, release), board, agent_seed=settings.agent_seed)
+    st.session_state.live_key = game_key
+    st.session_state.pop("live_record", None)
 
 
-if st.session_state.get("live_key") != settings.game_key or "live" not in st.session_state:
+if st.session_state.get("live_key") != game_key or "live" not in st.session_state:
     new_game()
 session: GameSession = st.session_state.live
 
@@ -62,13 +66,18 @@ with left:
     with st.container(border=True):
         board_box = st.empty()
 with right:
+    show_maps = False
+    if release is not None:
+        label = "Q ve CSP haritalarını göster" if settings.agent_name == "hybrid_dqn" else "Q haritasını göster"
+        show_maps = st.toggle(label, key="live_decision_maps",
+                              help="Son atış seçilirken kullanılan değerler.")
     side_box = st.empty()
 
 
 def render() -> None:
     obs = session.observation
     last = obs.history[-1].cell if obs.history else None
-    method, pmap = heat_map(obs) if settings.show_heat else (None, None)
+    method, pmap = heat_map(obs) if settings.show_heat and release is None else (None, None)
     with board_box.container():
         sub = f"{AGENT_SHORT.get(session.agent.name, session.agent.name)} · {board_label(settings.config_name)}"
         if settings.placement == "adversarial":
@@ -101,7 +110,11 @@ def render() -> None:
                          f"<b>{tr_num(ref['mean'])}</b> atış")
             st.html(banner("win", f"Bütün gemiler <b>{session.shots}</b> atışta batırıldı{extra}."))
         st.html(game_stats(obs))
-        st.html(decision_card(session.agent, obs.history[-1] if obs.history else None))
+        if release is None:
+            st.html(decision_card(session.agent, obs.history[-1] if obs.history else None))
+        else:
+            show_checkpoint(release, session)
+            show_decision(session.agent, show_maps=show_maps)
         st.html(fleet_status(obs))
 
 
@@ -122,7 +135,16 @@ with right:
         with st.expander(f"Atış geçmişi ({obs.num_shots})", expanded=False):
             st.dataframe(history_rows(obs.history, limit=200), hide_index=True, width="stretch")
     if session.done:
-        record = GameRecord.from_session(session, board_seed=settings.board_seed, config=settings.config_name)
-        st.download_button("Oyun kaydını indir (JSON)", record.to_json(), icon=":material/download:",
-                           file_name=f"{settings.config_name}_{session.agent.name}_tohum{settings.board_seed}.json",
+        if "live_record" not in st.session_state:
+            metadata = {"model": release.metadata()} if release is not None else {}
+            record = GameRecord.from_session(session, board_seed=settings.board_seed,
+                                             config=settings.config_name, **metadata)
+            st.session_state.live_record = record.to_json()
+            st.session_state.latest_live_record = (
+                st.session_state.live_record, getattr(session.agent, "last_decision", None))
+        if st.button("Bu oyunun kaydını izle", icon=":material/history:", width="stretch"):
+            st.session_state.replay_start_latest = True
+            st.switch_page("views/kayit_izleme.py")
+        st.download_button("Oyun kaydını indir (JSON)", st.session_state.live_record, icon=":material/download:",
+                           file_name=f"{settings.config_name}_{session.agent.name}_seed{settings.board_seed}.json",
                            mime="application/json", width="stretch")

@@ -1,0 +1,23 @@
+{
+  "protocol_sha256": "d977aacd1808086b6c2950e0bd20069111b81de32a7ead93ce5b868e3344433f",
+  "workers": 8,
+  "torch_threads": 1,
+  "chunk_size": 2,
+  "device": "cpu",
+  "seconds": 809.5253008689906,
+  "board_seconds": {
+    "6x6": 130.74122155300574,
+    "8x8": 324.67050976501196,
+    "10x10": 351.9468828199897
+  },
+  "reused_boards": 0,
+  "total_seconds": 818.3727315559809,
+  "cpu_seconds": 6401.370000000001,
+  "cpu_percent": 790.7560138180247,
+  "peak_tree_rss_mib": 2194.26953125,
+  "games_per_second": 35.82346341599175,
+  "games_sha256": "edb7947ba9043479d808ceadc846dfa94ffa7ceeb0d789967fa126ddf5b5235d",
+  "scores_sha256": "7ab8a4d1127548535feb31e1431822102024a2f7033cc7645ffca25bbed870ff",
+  "validated_games": 29000,
+  "board_hash": "eb21cd7e3533e0c152cd1a0a3b161b2d6e67abd53a90dfa5064df702156d0ba2"
+}

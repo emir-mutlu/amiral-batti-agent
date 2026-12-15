@@ -43,6 +43,8 @@ with left:
 | **Olasılıksal ajan** | CSP + hücre olasılığı (tam sayım / Monte Carlo) | **ana yöntem** |
 | Oracle | Aynı arama; ilk isabette geminin yeri açıklanır | üst sınır |
 | DataGenetics yoğunluğu | Gemiler ayrı sayılır, isabetlere ağırlık verilir | karşılaştırma |
+| Masked DQN | Açık gözlemi kodlar, izin verilen hücreler arasında en yüksek Q değerini seçer | öğrenen ajan |
+| CSP + Masked DQN | Aynı gözleme CSP haritasını ek özellik olarak verir | hibrit ajan |
 """)
 with right:
     st.markdown("### Semboller")
@@ -52,6 +54,8 @@ with right:
 - **Isı haritası:** küçük durumda tam sayım (kesin), büyük durumda 2.000 örnekli Monte Carlo
 - **Zor rakip:** gemiler ajanın boş tahtada en az olası bulduğu kenar hücrelerine kaydırılır
 """)
+    st.caption("Q değeri beklenen toplam ödülü ifade eder. CSP haritası tam sayımda olasılık, örneklemede "
+               "tahmin, yaklaşık yöntemde göreli yoğunluk gösterir. Demo kararları yayımlanan CPU modellerinden gelir.")
     st.markdown("### Varsayımlar")
     st.markdown("""
 Gemiler yatay ya da dikeydir, birbirine değebilir, çakışmaz. Gemi batınca hücreleri bildirilir. Rakip

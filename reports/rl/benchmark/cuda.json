@@ -1,0 +1,75 @@
+{
+  "training": {
+    "board_size": "6x6",
+    "episodes": 8000,
+    "device": "cuda",
+    "learning_rate": 0.001,
+    "gamma": 1.0,
+    "batch_size": 64,
+    "replay_capacity": 20000,
+    "replay_warmup": 512,
+    "train_every": 4,
+    "epsilon_start": 1.0,
+    "epsilon_end": 0.05,
+    "epsilon_decay_steps": 20000,
+    "target_sync_interval": 100,
+    "max_shots": null,
+    "max_env_steps": 8000,
+    "seed": 2026,
+    "eval_seed": 9126,
+    "test_seed": 14226,
+    "eval_episodes": 100,
+    "eval_every": 100,
+    "eval_every_steps": null,
+    "early_stopping_patience": 0,
+    "max_grad_norm": null
+  },
+  "device": "cuda:0",
+  "model_dimensions": [
+    150,
+    36
+  ],
+  "python": "3.12.16",
+  "torch": "2.12.1+cu130",
+  "git_revision": "922847b4baa5fe9392f484dac3685b25a93218c7",
+  "git_dirty": true,
+  "gpu_name": "NVIDIA GeForce RTX 5070 Laptop GPU",
+  "gpu_telemetry_at_end": "index, driver_version, temperature.gpu, power.draw [W]\n0, 592.15, 63, 27.22 W",
+  "threads": 4,
+  "warmup_env_steps": 1000,
+  "repeats": [
+    {
+      "seconds": 13.916755785990972,
+      "env_steps": 8000,
+      "optimizer_steps": 1873,
+      "episodes": 251,
+      "steps_per_second": 574.8466182077466,
+      "optimizer_steps_per_second": 134.58596448788865,
+      "max_process_rss_kib": 1739684,
+      "peak_torch_vram_bytes": 67597312
+    },
+    {
+      "seconds": 13.593727545987349,
+      "env_steps": 8000,
+      "optimizer_steps": 1873,
+      "episodes": 251,
+      "steps_per_second": 588.5067192156188,
+      "optimizer_steps_per_second": 137.78413563635675,
+      "max_process_rss_kib": 1749284,
+      "peak_torch_vram_bytes": 67597312
+    },
+    {
+      "seconds": 13.60840253099741,
+      "env_steps": 8000,
+      "optimizer_steps": 1873,
+      "episodes": 251,
+      "steps_per_second": 587.8720872473817,
+      "optimizer_steps_per_second": 137.63555242679325,
+      "max_process_rss_kib": 1749764,
+      "peak_torch_vram_bytes": 67597312
+    }
+  ],
+  "median_seconds": 13.60840253099741,
+  "median_steps_per_second": 587.8720872473817,
+  "median_optimizer_steps_per_second": 137.63555242679325
+}

@@ -88,6 +88,7 @@ class ProbabilisticAgent(Agent):
         self.last_map: ProbabilityMap | None = None
         self.last_method: str | None = None
         self.last_sampler_stats: SamplerStats | None = None
+        self.last_search_space: int | None = None
         self.method_counts: dict[str, int] = {EXACT: 0, MONTE_CARLO: 0, APPROX: 0}
 
     # ------------------------------------------------------------------ arayüz
@@ -108,6 +109,7 @@ class ProbabilisticAgent(Agent):
         self.last_map = None
         self.last_method = None
         self.last_sampler_stats = None
+        self.last_search_space = None
         self.method_counts = {EXACT: 0, MONTE_CARLO: 0, APPROX: 0}
 
     def select_shot(self, observation: Observation) -> Cell:
@@ -120,24 +122,33 @@ class ProbabilisticAgent(Agent):
         return self.rng.choice(best)
 
     # ------------------------------------------------------------------ olasılık haritası
-    def compute_map(self, observation: Observation) -> tuple[str, ProbabilityMap]:
+    def compute_map(self, observation: Observation, *, rng: random.Random | None = None,
+                    cache_empty: bool = True) -> tuple[str, ProbabilityMap]:
         """Gözlem için (yöntem, olasılık haritası) döndürür."""
         if observation.num_shots == 0:
+            if rng is not None or not cache_empty:
+                empty_rng = rng if rng is not None else self._empty_board_rng(observation)
+                return self._compute(observation, rng=empty_rng,
+                                     n_samples=max(EMPTY_BOARD_SAMPLES, self.n_samples))
             key = (observation.size, observation.ship_lengths, self.n_samples, self.max_search_space,
-                   self.max_solutions, self.use_monte_carlo)
+                   self.max_solutions, self.min_samples, self.use_monte_carlo)
             cached = self._empty_board_cache.get(key)
             if cached is None:
-                rng = random.Random(f"bos-tahta:{observation.size}:{observation.ship_lengths}")
-                cached = self._compute(observation, rng=rng,
+                cached = self._compute(observation, rng=self._empty_board_rng(observation),
                                        n_samples=max(EMPTY_BOARD_SAMPLES, self.n_samples))
                 self._empty_board_cache[key] = cached
             return cached
-        return self._compute(observation)
+        return self._compute(observation, rng=rng)
+
+    @staticmethod
+    def _empty_board_rng(observation: Observation) -> random.Random:
+        return random.Random(f"bos-tahta:{observation.size}:{observation.ship_lengths}")
 
     def _compute(self, observation: Observation, rng: random.Random | None = None,
                  n_samples: int | None = None) -> tuple[str, ProbabilityMap]:
         csp = BattleshipCSP.from_observation(observation)
-        if csp.search_space_size() <= self.max_search_space:
+        self.last_search_space = csp.search_space_size()
+        if self.last_search_space <= self.max_search_space:
             try:
                 return EXACT, self._exact_map(csp)
             except _SolutionLimitExceeded:

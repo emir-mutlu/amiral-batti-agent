@@ -1,0 +1,44 @@
+{
+  "stages": {
+    "replay-capacity": {
+      "source_artifact": "artifacts/rl/tune-20261214T061626Z-wxaq7rwb",
+      "runs": 7,
+      "validation_boards": 100,
+      "validation_events_per_run": 20,
+      "environment_steps_per_run": 240000,
+      "winner_field": "replay_capacity",
+      "winner": 20000,
+      "source_results_sha256": "69612f76c11dce82c06497883396af15a9f1b92cb23b8463d02cc3197efe95e3"
+    },
+    "training-frequency": {
+      "source_artifact": "artifacts/rl/tune-20261214T091940Z-h82meif9",
+      "runs": 7,
+      "validation_boards": 100,
+      "validation_events_per_run": 20,
+      "environment_steps_per_run": 240000,
+      "winner_field": "train_every",
+      "winner": 4,
+      "source_results_sha256": "48d76873a126c293975ed5a5263efd85d8db6334c03a9605cf5658b28ee851a1"
+    },
+    "target-sync": {
+      "source_artifact": "artifacts/rl/tune-20261214T100520Z-h1wmv59y",
+      "runs": 7,
+      "validation_boards": 100,
+      "validation_events_per_run": 20,
+      "environment_steps_per_run": 240000,
+      "winner_field": "target_sync_interval",
+      "winner": 500,
+      "source_results_sha256": "a4e79b4909686f8b8a34ed16c120d41091847de849d74b4204fc6346b13ebf8e"
+    }
+  },
+  "inference_smoke": {
+    "device": "cpu",
+    "seed": "smoke:phase08-final-best:6x6:0",
+    "completed": true,
+    "legal_unique_shots": 17,
+    "q_output_shape": [
+      1,
+      36
+    ]
+  }
+}

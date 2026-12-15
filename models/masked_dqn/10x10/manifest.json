@@ -1,0 +1,225 @@
+{
+  "board_size": "10x10",
+  "selection": {
+    "seeds": [
+      2026,
+      2027,
+      2028
+    ],
+    "mean_best_shots": 67.67,
+    "sample_std_best_shots": 3.8227346232769035,
+    "mean_final_shots": 67.85,
+    "sample_std_final_shots": 3.7588828127516813,
+    "validation_boards": 100,
+    "validation_interval_steps": 24000,
+    "selected_seed": 2027,
+    "held_out_test_executed": false
+  },
+  "selection_rule": "Highest validation completion, then lowest mean shots",
+  "checkpoints": [
+    {
+      "file": "seed-2026-best.pt",
+      "seed": 2026,
+      "source_checkpoint": "artifacts/rl/tune-20261215T013741Z-rt_8yodf/grid-20261215T013741Z-xs6m7duo/best_model.pt",
+      "source_training_run": "artifacts/rl/tune-20261215T013741Z-rt_8yodf/grid-20261215T013741Z-xs6m7duo",
+      "published_report": "reports/rl/10x10",
+      "bytes": 790229,
+      "sha256": "ad7ce37ffb8ceba976b2ce96fbc4fd776f3d1d864d10c4df2fa43ede09fe229e",
+      "hyperparameters": {
+        "board_size": "10x10",
+        "episodes": 960000,
+        "device": "cpu",
+        "learning_rate": 0.0001,
+        "gamma": 1.0,
+        "batch_size": 64,
+        "replay_capacity": 20000,
+        "replay_warmup": 512,
+        "train_every": 4,
+        "epsilon_start": 1.0,
+        "epsilon_end": 0.05,
+        "epsilon_decay_steps": 80000,
+        "target_sync_interval": 500,
+        "max_shots": null,
+        "max_env_steps": 960000,
+        "seed": 2026,
+        "eval_seed": 9126,
+        "test_seed": 14226,
+        "eval_episodes": 100,
+        "eval_every": 100,
+        "eval_every_steps": 24000,
+        "early_stopping_patience": 0,
+        "max_grad_norm": null,
+        "hidden_sizes": [
+          256,
+          256
+        ],
+        "threads": 4
+      },
+      "validation": {
+        "env_steps": 960000,
+        "episode": 12740,
+        "mean_shots": 65.63,
+        "completion_rate": 1,
+        "boards": 100
+      },
+      "final_validation": {
+        "env_steps": 960000,
+        "episode": 12740,
+        "mean_shots": 65.63,
+        "completion_rate": 1,
+        "boards": 100
+      },
+      "validation_replay": {
+        "split": "validation",
+        "boards": 100,
+        "per_board_outcomes_match": true
+      },
+      "inference_smoke": {
+        "device": "cpu",
+        "seed": "smoke:phase08-closeout:10x10:0",
+        "completed": true,
+        "legal_unique_shots": 63,
+        "q_output_shape": [
+          1,
+          100
+        ]
+      }
+    },
+    {
+      "file": "final-best.pt",
+      "seed": 2027,
+      "source_checkpoint": "artifacts/rl/tune-20261215T015526Z-i4rq9hku/grid-20261215T015526Z-4oll9qip/best_model.pt",
+      "source_training_run": "artifacts/rl/tune-20261215T015526Z-i4rq9hku/grid-20261215T015526Z-4oll9qip",
+      "published_report": "reports/rl/10x10",
+      "bytes": 790229,
+      "sha256": "030647828e9dd3857e5a6e5f8f06e99318327e474a76328b64f7268ae9668c5f",
+      "hyperparameters": {
+        "board_size": "10x10",
+        "episodes": 960000,
+        "device": "cpu",
+        "learning_rate": 0.0001,
+        "gamma": 1.0,
+        "batch_size": 64,
+        "replay_capacity": 20000,
+        "replay_warmup": 512,
+        "train_every": 4,
+        "epsilon_start": 1.0,
+        "epsilon_end": 0.05,
+        "epsilon_decay_steps": 80000,
+        "target_sync_interval": 500,
+        "max_shots": null,
+        "max_env_steps": 960000,
+        "seed": 2027,
+        "eval_seed": 9126,
+        "test_seed": 14226,
+        "eval_episodes": 100,
+        "eval_every": 100,
+        "eval_every_steps": 24000,
+        "early_stopping_patience": 0,
+        "max_grad_norm": null,
+        "hidden_sizes": [
+          256,
+          256
+        ],
+        "threads": 4
+      },
+      "validation": {
+        "env_steps": 696000,
+        "episode": 8889,
+        "mean_shots": 65.3,
+        "completion_rate": 1,
+        "boards": 100
+      },
+      "final_validation": {
+        "env_steps": 960000,
+        "episode": 12769,
+        "mean_shots": 65.73,
+        "completion_rate": 1,
+        "boards": 100
+      },
+      "validation_replay": {
+        "split": "validation",
+        "boards": 100,
+        "per_board_outcomes_match": true
+      },
+      "inference_smoke": {
+        "device": "cpu",
+        "seed": "smoke:phase08-closeout:10x10:0",
+        "completed": true,
+        "legal_unique_shots": 49,
+        "q_output_shape": [
+          1,
+          100
+        ]
+      }
+    },
+    {
+      "file": "seed-2028-best.pt",
+      "seed": 2028,
+      "source_checkpoint": "artifacts/rl/tune-20261215T021318Z-nd3imcm3/grid-20261215T021318Z-5zk3zi44/best_model.pt",
+      "source_training_run": "artifacts/rl/tune-20261215T021318Z-nd3imcm3/grid-20261215T021318Z-5zk3zi44",
+      "published_report": "reports/rl/10x10",
+      "bytes": 790229,
+      "sha256": "dcb2b112a07a768a5d225cd5f8f7ce16ef582e4e7f6f520e4d9e791b85170800",
+      "hyperparameters": {
+        "board_size": "10x10",
+        "episodes": 960000,
+        "device": "cpu",
+        "learning_rate": 0.0001,
+        "gamma": 1.0,
+        "batch_size": 64,
+        "replay_capacity": 20000,
+        "replay_warmup": 512,
+        "train_every": 4,
+        "epsilon_start": 1.0,
+        "epsilon_end": 0.05,
+        "epsilon_decay_steps": 80000,
+        "target_sync_interval": 500,
+        "max_shots": null,
+        "max_env_steps": 960000,
+        "seed": 2028,
+        "eval_seed": 9126,
+        "test_seed": 14226,
+        "eval_episodes": 100,
+        "eval_every": 100,
+        "eval_every_steps": 24000,
+        "early_stopping_patience": 0,
+        "max_grad_norm": null,
+        "hidden_sizes": [
+          256,
+          256
+        ],
+        "threads": 4
+      },
+      "validation": {
+        "env_steps": 912000,
+        "episode": 11610,
+        "mean_shots": 72.08,
+        "completion_rate": 1,
+        "boards": 100
+      },
+      "final_validation": {
+        "env_steps": 960000,
+        "episode": 12270,
+        "mean_shots": 72.19,
+        "completion_rate": 1,
+        "boards": 100
+      },
+      "validation_replay": {
+        "split": "validation",
+        "boards": 100,
+        "per_board_outcomes_match": true
+      },
+      "inference_smoke": {
+        "device": "cpu",
+        "seed": "smoke:phase08-closeout:10x10:0",
+        "completed": true,
+        "legal_unique_shots": 80,
+        "q_output_shape": [
+          1,
+          100
+        ]
+      }
+    }
+  ]
+}

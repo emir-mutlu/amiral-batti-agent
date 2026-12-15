@@ -1,0 +1,1210 @@
+{
+  "pre_optimization": [
+    {
+      "source": "artifacts/rl/benchmark-cpu-20261214T122054Z-cq70frsw/benchmark.json",
+      "training": {
+        "board_size": "8x8",
+        "episodes": 8000,
+        "device": "cpu",
+        "learning_rate": 0.0005,
+        "gamma": 1.0,
+        "batch_size": 64,
+        "replay_capacity": 20000,
+        "replay_warmup": 512,
+        "train_every": 4,
+        "epsilon_start": 1.0,
+        "epsilon_end": 0.05,
+        "epsilon_decay_steps": 20000,
+        "target_sync_interval": 500,
+        "max_shots": null,
+        "max_env_steps": 8000,
+        "seed": 2026,
+        "eval_seed": 9126,
+        "test_seed": 14226,
+        "eval_episodes": 100,
+        "eval_every": 100,
+        "eval_every_steps": null,
+        "early_stopping_patience": 0,
+        "max_grad_norm": null,
+        "hidden_sizes": [
+          128,
+          128
+        ]
+      },
+      "device": "cpu",
+      "model_dimensions": [
+        264,
+        64
+      ],
+      "hidden_sizes": [
+        128,
+        128
+      ],
+      "num_parameters": 58688,
+      "python": "3.12.16",
+      "torch": "2.12.1+cu130",
+      "git_revision": "d03e656cd02cf3020fc22e645faa16962196d388",
+      "git_dirty": true,
+      "threads": 4,
+      "warmup_env_steps": 1000,
+      "repeats": [
+        {
+          "seconds": 7.046309972007293,
+          "env_steps": 8000,
+          "optimizer_steps": 1873,
+          "episodes": 134,
+          "steps_per_second": 1135.346022497081,
+          "optimizer_steps_per_second": 265.8128875171291,
+          "max_process_rss_kib": 694748,
+          "peak_torch_vram_bytes": null
+        },
+        {
+          "seconds": 6.8202413100225385,
+          "env_steps": 8000,
+          "optimizer_steps": 1873,
+          "episodes": 134,
+          "steps_per_second": 1172.979024692832,
+          "optimizer_steps_per_second": 274.6237141562093,
+          "max_process_rss_kib": 711868,
+          "peak_torch_vram_bytes": null
+        },
+        {
+          "seconds": 6.8730989579926245,
+          "env_steps": 8000,
+          "optimizer_steps": 1873,
+          "episodes": 134,
+          "steps_per_second": 1163.9582157764394,
+          "optimizer_steps_per_second": 272.51171726865886,
+          "max_process_rss_kib": 711868,
+          "peak_torch_vram_bytes": null
+        }
+      ],
+      "median_seconds": 6.8730989579926245,
+      "median_steps_per_second": 1163.9582157764394,
+      "median_optimizer_steps_per_second": 272.51171726865886,
+      "max_process_rss_kib": 711868,
+      "peak_torch_vram_bytes": null
+    },
+    {
+      "source": "artifacts/rl/benchmark-cpu-20261214T122127Z-hrweno8r/benchmark.json",
+      "training": {
+        "board_size": "8x8",
+        "episodes": 8000,
+        "device": "cpu",
+        "learning_rate": 0.0005,
+        "gamma": 1.0,
+        "batch_size": 64,
+        "replay_capacity": 20000,
+        "replay_warmup": 512,
+        "train_every": 4,
+        "epsilon_start": 1.0,
+        "epsilon_end": 0.05,
+        "epsilon_decay_steps": 20000,
+        "target_sync_interval": 500,
+        "max_shots": null,
+        "max_env_steps": 8000,
+        "seed": 2026,
+        "eval_seed": 9126,
+        "test_seed": 14226,
+        "eval_episodes": 100,
+        "eval_every": 100,
+        "eval_every_steps": null,
+        "early_stopping_patience": 0,
+        "max_grad_norm": null,
+        "hidden_sizes": [
+          256,
+          256
+        ]
+      },
+      "device": "cpu",
+      "model_dimensions": [
+        264,
+        64
+      ],
+      "hidden_sizes": [
+        256,
+        256
+      ],
+      "num_parameters": 150080,
+      "python": "3.12.16",
+      "torch": "2.12.1+cu130",
+      "git_revision": "d03e656cd02cf3020fc22e645faa16962196d388",
+      "git_dirty": true,
+      "threads": 4,
+      "warmup_env_steps": 1000,
+      "repeats": [
+        {
+          "seconds": 9.505172038974706,
+          "env_steps": 8000,
+          "optimizer_steps": 1873,
+          "episodes": 131,
+          "steps_per_second": 841.6470493324111,
+          "optimizer_steps_per_second": 197.05061542495076,
+          "max_process_rss_kib": 703240,
+          "peak_torch_vram_bytes": null
+        },
+        {
+          "seconds": 9.030626647989266,
+          "env_steps": 8000,
+          "optimizer_steps": 1873,
+          "episodes": 131,
+          "steps_per_second": 885.8742933173146,
+          "optimizer_steps_per_second": 207.40531892291628,
+          "max_process_rss_kib": 719240,
+          "peak_torch_vram_bytes": null
+        },
+        {
+          "seconds": 9.345806328987237,
+          "env_steps": 8000,
+          "optimizer_steps": 1873,
+          "episodes": 131,
+          "steps_per_second": 855.9989067167974,
+          "optimizer_steps_per_second": 200.41074403507017,
+          "max_process_rss_kib": 720040,
+          "peak_torch_vram_bytes": null
+        }
+      ],
+      "median_seconds": 9.345806328987237,
+      "median_steps_per_second": 855.9989067167974,
+      "median_optimizer_steps_per_second": 200.41074403507017,
+      "max_process_rss_kib": 720040,
+      "peak_torch_vram_bytes": null
+    },
+    {
+      "source": "artifacts/rl/benchmark-cpu-20261214T122157Z-9h3fiml8/benchmark.json",
+      "training": {
+        "board_size": "10x10",
+        "episodes": 8000,
+        "device": "cpu",
+        "learning_rate": 0.0005,
+        "gamma": 1.0,
+        "batch_size": 64,
+        "replay_capacity": 20000,
+        "replay_warmup": 512,
+        "train_every": 4,
+        "epsilon_start": 1.0,
+        "epsilon_end": 0.05,
+        "epsilon_decay_steps": 20000,
+        "target_sync_interval": 500,
+        "max_shots": null,
+        "max_env_steps": 8000,
+        "seed": 2026,
+        "eval_seed": 9126,
+        "test_seed": 14226,
+        "eval_episodes": 100,
+        "eval_every": 100,
+        "eval_every_steps": null,
+        "early_stopping_patience": 0,
+        "max_grad_norm": null,
+        "hidden_sizes": [
+          128,
+          128
+        ]
+      },
+      "device": "cpu",
+      "model_dimensions": [
+        410,
+        100
+      ],
+      "hidden_sizes": [
+        128,
+        128
+      ],
+      "num_parameters": 82020,
+      "python": "3.12.16",
+      "torch": "2.12.1+cu130",
+      "git_revision": "d03e656cd02cf3020fc22e645faa16962196d388",
+      "git_dirty": true,
+      "threads": 4,
+      "warmup_env_steps": 1000,
+      "repeats": [
+        {
+          "seconds": 8.901033143978566,
+          "env_steps": 8000,
+          "optimizer_steps": 1873,
+          "episodes": 83,
+          "steps_per_second": 898.7720718029117,
+          "optimizer_steps_per_second": 210.4250113108567,
+          "max_process_rss_kib": 709220,
+          "peak_torch_vram_bytes": null
+        },
+        {
+          "seconds": 8.118767382024089,
+          "env_steps": 8000,
+          "optimizer_steps": 1873,
+          "episodes": 83,
+          "steps_per_second": 985.3712544730554,
+          "optimizer_steps_per_second": 230.7000449535041,
+          "max_process_rss_kib": 735140,
+          "peak_torch_vram_bytes": null
+        },
+        {
+          "seconds": 7.911245469993446,
+          "env_steps": 8000,
+          "optimizer_steps": 1873,
+          "episodes": 83,
+          "steps_per_second": 1011.2187809546791,
+          "optimizer_steps_per_second": 236.75159709101425,
+          "max_process_rss_kib": 737860,
+          "peak_torch_vram_bytes": null
+        }
+      ],
+      "median_seconds": 8.118767382024089,
+      "median_steps_per_second": 985.3712544730554,
+      "median_optimizer_steps_per_second": 230.7000449535041,
+      "max_process_rss_kib": 737860,
+      "peak_torch_vram_bytes": null
+    },
+    {
+      "source": "artifacts/rl/benchmark-cuda-20261214T122248Z-2ixrpjnm/benchmark.json",
+      "training": {
+        "board_size": "8x8",
+        "episodes": 8000,
+        "device": "cuda",
+        "learning_rate": 0.0005,
+        "gamma": 1.0,
+        "batch_size": 64,
+        "replay_capacity": 20000,
+        "replay_warmup": 512,
+        "train_every": 4,
+        "epsilon_start": 1.0,
+        "epsilon_end": 0.05,
+        "epsilon_decay_steps": 20000,
+        "target_sync_interval": 500,
+        "max_shots": null,
+        "max_env_steps": 8000,
+        "seed": 2026,
+        "eval_seed": 9126,
+        "test_seed": 14226,
+        "eval_episodes": 100,
+        "eval_every": 100,
+        "eval_every_steps": null,
+        "early_stopping_patience": 0,
+        "max_grad_norm": null,
+        "hidden_sizes": [
+          128,
+          128
+        ]
+      },
+      "device": "cuda:0",
+      "model_dimensions": [
+        264,
+        64
+      ],
+      "hidden_sizes": [
+        128,
+        128
+      ],
+      "num_parameters": 58688,
+      "python": "3.12.16",
+      "torch": "2.12.1+cu130",
+      "git_revision": "d03e656cd02cf3020fc22e645faa16962196d388",
+      "git_dirty": true,
+      "gpu_name": "NVIDIA GeForce RTX 5070 Laptop GPU",
+      "gpu_telemetry_at_end": "index, driver_version, temperature.gpu, power.draw [W]\n0, 592.15, 63, 26.24 W",
+      "threads": 4,
+      "warmup_env_steps": 1000,
+      "repeats": [
+        {
+          "seconds": 15.328734076989349,
+          "env_steps": 8000,
+          "optimizer_steps": 1873,
+          "episodes": 134,
+          "steps_per_second": 521.8956738253526,
+          "optimizer_steps_per_second": 122.18882463436067,
+          "max_process_rss_kib": 1747080,
+          "peak_torch_vram_bytes": 68681216
+        },
+        {
+          "seconds": 14.880122816975927,
+          "env_steps": 8000,
+          "optimizer_steps": 1873,
+          "episodes": 134,
+          "steps_per_second": 537.6299710962892,
+          "optimizer_steps_per_second": 125.87261698291869,
+          "max_process_rss_kib": 1764040,
+          "peak_torch_vram_bytes": 68681216
+        },
+        {
+          "seconds": 14.8571131270146,
+          "env_steps": 8000,
+          "optimizer_steps": 1873,
+          "episodes": 134,
+          "steps_per_second": 538.4626159609466,
+          "optimizer_steps_per_second": 126.0675599618566,
+          "max_process_rss_kib": 1764680,
+          "peak_torch_vram_bytes": 68681216
+        }
+      ],
+      "median_seconds": 14.880122816975927,
+      "median_steps_per_second": 537.6299710962892,
+      "median_optimizer_steps_per_second": 125.87261698291869,
+      "max_process_rss_kib": 1764680,
+      "peak_torch_vram_bytes": 68681216
+    },
+    {
+      "source": "artifacts/rl/benchmark-cuda-20261214T122343Z-wecyq51d/benchmark.json",
+      "training": {
+        "board_size": "8x8",
+        "episodes": 8000,
+        "device": "cuda",
+        "learning_rate": 0.0005,
+        "gamma": 1.0,
+        "batch_size": 64,
+        "replay_capacity": 20000,
+        "replay_warmup": 512,
+        "train_every": 4,
+        "epsilon_start": 1.0,
+        "epsilon_end": 0.05,
+        "epsilon_decay_steps": 20000,
+        "target_sync_interval": 500,
+        "max_shots": null,
+        "max_env_steps": 8000,
+        "seed": 2026,
+        "eval_seed": 9126,
+        "test_seed": 14226,
+        "eval_episodes": 100,
+        "eval_every": 100,
+        "eval_every_steps": null,
+        "early_stopping_patience": 0,
+        "max_grad_norm": null,
+        "hidden_sizes": [
+          256,
+          256
+        ]
+      },
+      "device": "cuda:0",
+      "model_dimensions": [
+        264,
+        64
+      ],
+      "hidden_sizes": [
+        256,
+        256
+      ],
+      "num_parameters": 150080,
+      "python": "3.12.16",
+      "torch": "2.12.1+cu130",
+      "git_revision": "d03e656cd02cf3020fc22e645faa16962196d388",
+      "git_dirty": true,
+      "gpu_name": "NVIDIA GeForce RTX 5070 Laptop GPU",
+      "gpu_telemetry_at_end": "index, driver_version, temperature.gpu, power.draw [W]\n0, 592.15, 64, 27.13 W",
+      "threads": 4,
+      "warmup_env_steps": 1000,
+      "repeats": [
+        {
+          "seconds": 15.431606053985888,
+          "env_steps": 8000,
+          "optimizer_steps": 1873,
+          "episodes": 133,
+          "steps_per_second": 518.4165518490313,
+          "optimizer_steps_per_second": 121.37427520165444,
+          "max_process_rss_kib": 1747276,
+          "peak_torch_vram_bytes": 70874624
+        },
+        {
+          "seconds": 16.942212738998933,
+          "env_steps": 8000,
+          "optimizer_steps": 1873,
+          "episodes": 133,
+          "steps_per_second": 472.1933388066226,
+          "optimizer_steps_per_second": 110.55226544810051,
+          "max_process_rss_kib": 1764716,
+          "peak_torch_vram_bytes": 70874624
+        },
+        {
+          "seconds": 16.256104874017183,
+          "env_steps": 8000,
+          "optimizer_steps": 1873,
+          "episodes": 133,
+          "steps_per_second": 492.1228093690966,
+          "optimizer_steps_per_second": 115.21825274353974,
+          "max_process_rss_kib": 1765036,
+          "peak_torch_vram_bytes": 70874624
+        }
+      ],
+      "median_seconds": 16.256104874017183,
+      "median_steps_per_second": 492.1228093690966,
+      "median_optimizer_steps_per_second": 115.21825274353974,
+      "max_process_rss_kib": 1765036,
+      "peak_torch_vram_bytes": 70874624
+    },
+    {
+      "source": "artifacts/rl/benchmark-cuda-20261214T122442Z-cow2_nh4/benchmark.json",
+      "training": {
+        "board_size": "10x10",
+        "episodes": 8000,
+        "device": "cuda",
+        "learning_rate": 0.0005,
+        "gamma": 1.0,
+        "batch_size": 64,
+        "replay_capacity": 20000,
+        "replay_warmup": 512,
+        "train_every": 4,
+        "epsilon_start": 1.0,
+        "epsilon_end": 0.05,
+        "epsilon_decay_steps": 20000,
+        "target_sync_interval": 500,
+        "max_shots": null,
+        "max_env_steps": 8000,
+        "seed": 2026,
+        "eval_seed": 9126,
+        "test_seed": 14226,
+        "eval_episodes": 100,
+        "eval_every": 100,
+        "eval_every_steps": null,
+        "early_stopping_patience": 0,
+        "max_grad_norm": null,
+        "hidden_sizes": [
+          128,
+          128
+        ]
+      },
+      "device": "cuda:0",
+      "model_dimensions": [
+        410,
+        100
+      ],
+      "hidden_sizes": [
+        128,
+        128
+      ],
+      "num_parameters": 82020,
+      "python": "3.12.16",
+      "torch": "2.12.1+cu130",
+      "git_revision": "d03e656cd02cf3020fc22e645faa16962196d388",
+      "git_dirty": true,
+      "gpu_name": "NVIDIA GeForce RTX 5070 Laptop GPU",
+      "gpu_telemetry_at_end": "index, driver_version, temperature.gpu, power.draw [W]\n0, 592.15, 64, 26.07 W",
+      "threads": 4,
+      "warmup_env_steps": 1000,
+      "repeats": [
+        {
+          "seconds": 18.724219299998367,
+          "env_steps": 8000,
+          "optimizer_steps": 1873,
+          "episodes": 83,
+          "steps_per_second": 427.25412856068704,
+          "optimizer_steps_per_second": 100.03087284927085,
+          "max_process_rss_kib": 1764852,
+          "peak_torch_vram_bytes": 69363712
+        },
+        {
+          "seconds": 17.216947990003973,
+          "env_steps": 8000,
+          "optimizer_steps": 1873,
+          "episodes": 83,
+          "steps_per_second": 464.6584286973939,
+          "optimizer_steps_per_second": 108.78815461877734,
+          "max_process_rss_kib": 1790932,
+          "peak_torch_vram_bytes": 69363712
+        },
+        {
+          "seconds": 17.031870872015134,
+          "env_steps": 8000,
+          "optimizer_steps": 1873,
+          "episodes": 83,
+          "steps_per_second": 469.7076475106857,
+          "optimizer_steps_per_second": 109.9703029734393,
+          "max_process_rss_kib": 1791892,
+          "peak_torch_vram_bytes": 69363712
+        }
+      ],
+      "median_seconds": 17.216947990003973,
+      "median_steps_per_second": 464.6584286973939,
+      "median_optimizer_steps_per_second": 108.78815461877734,
+      "max_process_rss_kib": 1791892,
+      "peak_torch_vram_bytes": 69363712
+    }
+  ],
+  "post_optimization": [
+    {
+      "source": "artifacts/rl/benchmark-recheck-h0niL30X/benchmark-cpu-20261214T211320Z-xekmpjok/benchmark.json",
+      "training": {
+        "board_size": "8x8",
+        "episodes": 8000,
+        "device": "cpu",
+        "learning_rate": 0.00025,
+        "gamma": 1.0,
+        "batch_size": 64,
+        "replay_capacity": 20000,
+        "replay_warmup": 512,
+        "train_every": 4,
+        "epsilon_start": 1.0,
+        "epsilon_end": 0.05,
+        "epsilon_decay_steps": 20000,
+        "target_sync_interval": 500,
+        "max_shots": null,
+        "max_env_steps": 8000,
+        "seed": 2026,
+        "eval_seed": 9126,
+        "test_seed": 14226,
+        "eval_episodes": 100,
+        "eval_every": 100,
+        "eval_every_steps": null,
+        "early_stopping_patience": 0,
+        "max_grad_norm": null,
+        "hidden_sizes": [
+          128,
+          128
+        ]
+      },
+      "device": "cpu",
+      "threads": 4,
+      "model_dimensions": [
+        264,
+        64
+      ],
+      "hidden_sizes": [
+        128,
+        128
+      ],
+      "num_parameters": 58688,
+      "python": "3.12.16",
+      "torch": "2.12.1+cu130",
+      "git_revision": "d03e656cd02cf3020fc22e645faa16962196d388",
+      "git_dirty": true,
+      "warmup_env_steps": 1000,
+      "repeats": [
+        {
+          "seconds": 4.961860273004277,
+          "env_steps": 8000,
+          "optimizer_steps": 1873,
+          "episodes": 134,
+          "steps_per_second": 1612.2985251167117,
+          "optimizer_steps_per_second": 377.4793921929501,
+          "max_process_rss_kib": 698596,
+          "peak_torch_vram_bytes": null
+        },
+        {
+          "seconds": 4.8407256770005915,
+          "env_steps": 8000,
+          "optimizer_steps": 1873,
+          "episodes": 134,
+          "steps_per_second": 1652.6447755570723,
+          "optimizer_steps_per_second": 386.9254580772996,
+          "max_process_rss_kib": 715556,
+          "peak_torch_vram_bytes": null
+        },
+        {
+          "seconds": 4.804173450014787,
+          "env_steps": 8000,
+          "optimizer_steps": 1873,
+          "episodes": 134,
+          "steps_per_second": 1665.2188109435092,
+          "optimizer_steps_per_second": 389.8693541121491,
+          "max_process_rss_kib": 716676,
+          "peak_torch_vram_bytes": null
+        }
+      ],
+      "median_seconds": 4.8407256770005915,
+      "median_steps_per_second": 1652.6447755570723,
+      "median_optimizer_steps_per_second": 386.9254580772996,
+      "max_process_rss_kib": 716676,
+      "peak_torch_vram_bytes": null
+    },
+    {
+      "source": "artifacts/rl/benchmark-recheck-h0niL30X/benchmark-cpu-20261214T211415Z-cmo8khjq/benchmark.json",
+      "training": {
+        "board_size": "8x8",
+        "episodes": 8000,
+        "device": "cpu",
+        "learning_rate": 0.00025,
+        "gamma": 1.0,
+        "batch_size": 128,
+        "replay_capacity": 20000,
+        "replay_warmup": 512,
+        "train_every": 4,
+        "epsilon_start": 1.0,
+        "epsilon_end": 0.05,
+        "epsilon_decay_steps": 20000,
+        "target_sync_interval": 500,
+        "max_shots": null,
+        "max_env_steps": 8000,
+        "seed": 2026,
+        "eval_seed": 9126,
+        "test_seed": 14226,
+        "eval_episodes": 100,
+        "eval_every": 100,
+        "eval_every_steps": null,
+        "early_stopping_patience": 0,
+        "max_grad_norm": null,
+        "hidden_sizes": [
+          128,
+          128
+        ]
+      },
+      "device": "cpu",
+      "threads": 4,
+      "model_dimensions": [
+        264,
+        64
+      ],
+      "hidden_sizes": [
+        128,
+        128
+      ],
+      "num_parameters": 58688,
+      "python": "3.12.16",
+      "torch": "2.12.1+cu130",
+      "git_revision": "d03e656cd02cf3020fc22e645faa16962196d388",
+      "git_dirty": true,
+      "warmup_env_steps": 1000,
+      "repeats": [
+        {
+          "seconds": 5.635760978999315,
+          "env_steps": 8000,
+          "optimizer_steps": 1873,
+          "episodes": 132,
+          "steps_per_second": 1419.5066167303069,
+          "optimizer_steps_per_second": 332.3419866419831,
+          "max_process_rss_kib": 700484,
+          "peak_torch_vram_bytes": null
+        },
+        {
+          "seconds": 5.802532087982399,
+          "env_steps": 8000,
+          "optimizer_steps": 1873,
+          "episodes": 132,
+          "steps_per_second": 1378.7084463640913,
+          "optimizer_steps_per_second": 322.79011500499286,
+          "max_process_rss_kib": 717604,
+          "peak_torch_vram_bytes": null
+        },
+        {
+          "seconds": 5.51585242600413,
+          "env_steps": 8000,
+          "optimizer_steps": 1873,
+          "episodes": 132,
+          "steps_per_second": 1450.365126210505,
+          "optimizer_steps_per_second": 339.5667351740345,
+          "max_process_rss_kib": 717924,
+          "peak_torch_vram_bytes": null
+        }
+      ],
+      "median_seconds": 5.635760978999315,
+      "median_steps_per_second": 1419.5066167303069,
+      "median_optimizer_steps_per_second": 332.3419866419831,
+      "max_process_rss_kib": 717924,
+      "peak_torch_vram_bytes": null
+    },
+    {
+      "source": "artifacts/rl/benchmark-recheck-h0niL30X/benchmark-cpu-20261214T211519Z-itikkrng/benchmark.json",
+      "training": {
+        "board_size": "8x8",
+        "episodes": 8000,
+        "device": "cpu",
+        "learning_rate": 0.00025,
+        "gamma": 1.0,
+        "batch_size": 256,
+        "replay_capacity": 20000,
+        "replay_warmup": 512,
+        "train_every": 4,
+        "epsilon_start": 1.0,
+        "epsilon_end": 0.05,
+        "epsilon_decay_steps": 20000,
+        "target_sync_interval": 500,
+        "max_shots": null,
+        "max_env_steps": 8000,
+        "seed": 2026,
+        "eval_seed": 9126,
+        "test_seed": 14226,
+        "eval_episodes": 100,
+        "eval_every": 100,
+        "eval_every_steps": null,
+        "early_stopping_patience": 0,
+        "max_grad_norm": null,
+        "hidden_sizes": [
+          128,
+          128
+        ]
+      },
+      "device": "cpu",
+      "threads": 4,
+      "model_dimensions": [
+        264,
+        64
+      ],
+      "hidden_sizes": [
+        128,
+        128
+      ],
+      "num_parameters": 58688,
+      "python": "3.12.16",
+      "torch": "2.12.1+cu130",
+      "git_revision": "b4e0cecccadff1e009df35be6ded5646d45e9563",
+      "git_dirty": false,
+      "warmup_env_steps": 1000,
+      "repeats": [
+        {
+          "seconds": 6.684675147000235,
+          "env_steps": 8000,
+          "optimizer_steps": 1873,
+          "episodes": 133,
+          "steps_per_second": 1196.7672061955054,
+          "optimizer_steps_per_second": 280.1931221505227,
+          "max_process_rss_kib": 702064,
+          "peak_torch_vram_bytes": null
+        },
+        {
+          "seconds": 6.799327090993756,
+          "env_steps": 8000,
+          "optimizer_steps": 1873,
+          "episodes": 133,
+          "steps_per_second": 1176.587020000351,
+          "optimizer_steps_per_second": 275.4684360575822,
+          "max_process_rss_kib": 719184,
+          "peak_torch_vram_bytes": null
+        },
+        {
+          "seconds": 6.976314463012386,
+          "env_steps": 8000,
+          "optimizer_steps": 1873,
+          "episodes": 133,
+          "steps_per_second": 1146.7372983851396,
+          "optimizer_steps_per_second": 268.4798699844208,
+          "max_process_rss_kib": 720144,
+          "peak_torch_vram_bytes": null
+        }
+      ],
+      "median_seconds": 6.799327090993756,
+      "median_steps_per_second": 1176.587020000351,
+      "median_optimizer_steps_per_second": 275.4684360575822,
+      "max_process_rss_kib": 720144,
+      "peak_torch_vram_bytes": null
+    },
+    {
+      "source": "artifacts/rl/benchmark-recheck-h0niL30X/benchmark-cpu-20261214T211617Z-fx787n6h/benchmark.json",
+      "training": {
+        "board_size": "10x10",
+        "episodes": 8000,
+        "device": "cpu",
+        "learning_rate": 0.00025,
+        "gamma": 1.0,
+        "batch_size": 64,
+        "replay_capacity": 20000,
+        "replay_warmup": 512,
+        "train_every": 4,
+        "epsilon_start": 1.0,
+        "epsilon_end": 0.05,
+        "epsilon_decay_steps": 20000,
+        "target_sync_interval": 500,
+        "max_shots": null,
+        "max_env_steps": 8000,
+        "seed": 2026,
+        "eval_seed": 9126,
+        "test_seed": 14226,
+        "eval_episodes": 100,
+        "eval_every": 100,
+        "eval_every_steps": null,
+        "early_stopping_patience": 0,
+        "max_grad_norm": null,
+        "hidden_sizes": [
+          128,
+          128
+        ]
+      },
+      "device": "cpu",
+      "threads": 4,
+      "model_dimensions": [
+        410,
+        100
+      ],
+      "hidden_sizes": [
+        128,
+        128
+      ],
+      "num_parameters": 82020,
+      "python": "3.12.16",
+      "torch": "2.12.1+cu130",
+      "git_revision": "b4e0cecccadff1e009df35be6ded5646d45e9563",
+      "git_dirty": false,
+      "warmup_env_steps": 1000,
+      "repeats": [
+        {
+          "seconds": 5.091840423003305,
+          "env_steps": 8000,
+          "optimizer_steps": 1873,
+          "episodes": 83,
+          "steps_per_second": 1571.1411465014814,
+          "optimizer_steps_per_second": 367.8434209246593,
+          "max_process_rss_kib": 709976,
+          "peak_torch_vram_bytes": null
+        },
+        {
+          "seconds": 5.312674432992935,
+          "env_steps": 8000,
+          "optimizer_steps": 1873,
+          "episodes": 83,
+          "steps_per_second": 1505.8329097522244,
+          "optimizer_steps_per_second": 352.55312999573954,
+          "max_process_rss_kib": 736056,
+          "peak_torch_vram_bytes": null
+        },
+        {
+          "seconds": 4.915864296985092,
+          "env_steps": 8000,
+          "optimizer_steps": 1873,
+          "episodes": 83,
+          "steps_per_second": 1627.3842231378142,
+          "optimizer_steps_per_second": 381.0113312421407,
+          "max_process_rss_kib": 736056,
+          "peak_torch_vram_bytes": null
+        }
+      ],
+      "median_seconds": 5.091840423003305,
+      "median_steps_per_second": 1571.1411465014814,
+      "median_optimizer_steps_per_second": 367.8434209246593,
+      "max_process_rss_kib": 736056,
+      "peak_torch_vram_bytes": null
+    },
+    {
+      "source": "artifacts/rl/benchmark-recheck-h0niL30X/benchmark-cuda-20261214T211353Z-scloio0b/benchmark.json",
+      "training": {
+        "board_size": "8x8",
+        "episodes": 8000,
+        "device": "cuda",
+        "learning_rate": 0.00025,
+        "gamma": 1.0,
+        "batch_size": 64,
+        "replay_capacity": 20000,
+        "replay_warmup": 512,
+        "train_every": 4,
+        "epsilon_start": 1.0,
+        "epsilon_end": 0.05,
+        "epsilon_decay_steps": 20000,
+        "target_sync_interval": 500,
+        "max_shots": null,
+        "max_env_steps": 8000,
+        "seed": 2026,
+        "eval_seed": 9126,
+        "test_seed": 14226,
+        "eval_episodes": 100,
+        "eval_every": 100,
+        "eval_every_steps": null,
+        "early_stopping_patience": 0,
+        "max_grad_norm": null,
+        "hidden_sizes": [
+          128,
+          128
+        ]
+      },
+      "device": "cuda:0",
+      "threads": 4,
+      "model_dimensions": [
+        264,
+        64
+      ],
+      "hidden_sizes": [
+        128,
+        128
+      ],
+      "num_parameters": 58688,
+      "python": "3.12.16",
+      "torch": "2.12.1+cu130",
+      "git_revision": "d03e656cd02cf3020fc22e645faa16962196d388",
+      "git_dirty": true,
+      "gpu_name": "NVIDIA GeForce RTX 5070 Laptop GPU",
+      "gpu_telemetry_at_end": "index, driver_version, temperature.gpu, power.draw [W]\n0, 592.15, 64, 27.81 W",
+      "warmup_env_steps": 1000,
+      "repeats": [
+        {
+          "seconds": 9.10719658000744,
+          "env_steps": 8000,
+          "optimizer_steps": 1873,
+          "episodes": 134,
+          "steps_per_second": 878.4261907294269,
+          "optimizer_steps_per_second": 205.6615319045271,
+          "max_process_rss_kib": 1761036,
+          "peak_torch_vram_bytes": 68611072
+        },
+        {
+          "seconds": 9.100069230014924,
+          "env_steps": 8000,
+          "optimizer_steps": 1873,
+          "episodes": 134,
+          "steps_per_second": 879.1141910891682,
+          "optimizer_steps_per_second": 205.8226099887515,
+          "max_process_rss_kib": 1777836,
+          "peak_torch_vram_bytes": 68611072
+        },
+        {
+          "seconds": 8.577305756974965,
+          "env_steps": 8000,
+          "optimizer_steps": 1873,
+          "episodes": 134,
+          "steps_per_second": 932.6938116312914,
+          "optimizer_steps_per_second": 218.3669386481761,
+          "max_process_rss_kib": 1778636,
+          "peak_torch_vram_bytes": 68611072
+        }
+      ],
+      "median_seconds": 9.100069230014924,
+      "median_steps_per_second": 879.1141910891682,
+      "median_optimizer_steps_per_second": 205.8226099887515,
+      "max_process_rss_kib": 1778636,
+      "peak_torch_vram_bytes": 68611072
+    },
+    {
+      "source": "artifacts/rl/benchmark-recheck-h0niL30X/benchmark-cuda-20261214T211454Z-hfjdb22l/benchmark.json",
+      "training": {
+        "board_size": "8x8",
+        "episodes": 8000,
+        "device": "cuda",
+        "learning_rate": 0.00025,
+        "gamma": 1.0,
+        "batch_size": 128,
+        "replay_capacity": 20000,
+        "replay_warmup": 512,
+        "train_every": 4,
+        "epsilon_start": 1.0,
+        "epsilon_end": 0.05,
+        "epsilon_decay_steps": 20000,
+        "target_sync_interval": 500,
+        "max_shots": null,
+        "max_env_steps": 8000,
+        "seed": 2026,
+        "eval_seed": 9126,
+        "test_seed": 14226,
+        "eval_episodes": 100,
+        "eval_every": 100,
+        "eval_every_steps": null,
+        "early_stopping_patience": 0,
+        "max_grad_norm": null,
+        "hidden_sizes": [
+          128,
+          128
+        ]
+      },
+      "device": "cuda:0",
+      "threads": 4,
+      "model_dimensions": [
+        264,
+        64
+      ],
+      "hidden_sizes": [
+        128,
+        128
+      ],
+      "num_parameters": 58688,
+      "python": "3.12.16",
+      "torch": "2.12.1+cu130",
+      "git_revision": "d03e656cd02cf3020fc22e645faa16962196d388",
+      "git_dirty": true,
+      "gpu_name": "NVIDIA GeForce RTX 5070 Laptop GPU",
+      "gpu_telemetry_at_end": "index, driver_version, temperature.gpu, power.draw [W]\n0, 592.15, 65, 19.86 W",
+      "warmup_env_steps": 1000,
+      "repeats": [
+        {
+          "seconds": 11.299820257001556,
+          "env_steps": 8000,
+          "optimizer_steps": 1873,
+          "episodes": 133,
+          "steps_per_second": 707.9758631596876,
+          "optimizer_steps_per_second": 165.75484896226186,
+          "max_process_rss_kib": 1760924,
+          "peak_torch_vram_bytes": 68695552
+        },
+        {
+          "seconds": 10.762692368996795,
+          "env_steps": 8000,
+          "optimizer_steps": 1873,
+          "episodes": 133,
+          "steps_per_second": 743.3084330315845,
+          "optimizer_steps_per_second": 174.02708688351973,
+          "max_process_rss_kib": 1777884,
+          "peak_torch_vram_bytes": 68695552
+        },
+        {
+          "seconds": 11.574593572004233,
+          "env_steps": 8000,
+          "optimizer_steps": 1873,
+          "episodes": 133,
+          "steps_per_second": 691.1689771422995,
+          "optimizer_steps_per_second": 161.81993677344087,
+          "max_process_rss_kib": 1777884,
+          "peak_torch_vram_bytes": 68695552
+        }
+      ],
+      "median_seconds": 11.299820257001556,
+      "median_steps_per_second": 707.9758631596876,
+      "median_optimizer_steps_per_second": 165.75484896226186,
+      "max_process_rss_kib": 1777884,
+      "peak_torch_vram_bytes": 68695552
+    },
+    {
+      "source": "artifacts/rl/benchmark-recheck-h0niL30X/benchmark-cuda-20261214T211557Z-tulhvng3/benchmark.json",
+      "training": {
+        "board_size": "8x8",
+        "episodes": 8000,
+        "device": "cuda",
+        "learning_rate": 0.00025,
+        "gamma": 1.0,
+        "batch_size": 256,
+        "replay_capacity": 20000,
+        "replay_warmup": 512,
+        "train_every": 4,
+        "epsilon_start": 1.0,
+        "epsilon_end": 0.05,
+        "epsilon_decay_steps": 20000,
+        "target_sync_interval": 500,
+        "max_shots": null,
+        "max_env_steps": 8000,
+        "seed": 2026,
+        "eval_seed": 9126,
+        "test_seed": 14226,
+        "eval_episodes": 100,
+        "eval_every": 100,
+        "eval_every_steps": null,
+        "early_stopping_patience": 0,
+        "max_grad_norm": null,
+        "hidden_sizes": [
+          128,
+          128
+        ]
+      },
+      "device": "cuda:0",
+      "threads": 4,
+      "model_dimensions": [
+        264,
+        64
+      ],
+      "hidden_sizes": [
+        128,
+        128
+      ],
+      "num_parameters": 58688,
+      "python": "3.12.16",
+      "torch": "2.12.1+cu130",
+      "git_revision": "b4e0cecccadff1e009df35be6ded5646d45e9563",
+      "git_dirty": false,
+      "gpu_name": "NVIDIA GeForce RTX 5070 Laptop GPU",
+      "gpu_telemetry_at_end": "index, driver_version, temperature.gpu, power.draw [W]\n0, 592.15, 65, 27.40 W",
+      "warmup_env_steps": 1000,
+      "repeats": [
+        {
+          "seconds": 10.479381434997777,
+          "env_steps": 8000,
+          "optimizer_steps": 1873,
+          "episodes": 134,
+          "steps_per_second": 763.4038372992668,
+          "optimizer_steps_per_second": 178.73192340769086,
+          "max_process_rss_kib": 1761184,
+          "peak_torch_vram_bytes": 68947968
+        },
+        {
+          "seconds": 10.54294180299621,
+          "env_steps": 8000,
+          "optimizer_steps": 1873,
+          "episodes": 134,
+          "steps_per_second": 758.8014948281769,
+          "optimizer_steps_per_second": 177.65439997664694,
+          "max_process_rss_kib": 1777984,
+          "peak_torch_vram_bytes": 68947968
+        },
+        {
+          "seconds": 10.76838416600367,
+          "env_steps": 8000,
+          "optimizer_steps": 1873,
+          "episodes": 134,
+          "steps_per_second": 742.915545793435,
+          "optimizer_steps_per_second": 173.93510215888796,
+          "max_process_rss_kib": 1778624,
+          "peak_torch_vram_bytes": 68947968
+        }
+      ],
+      "median_seconds": 10.54294180299621,
+      "median_steps_per_second": 758.8014948281769,
+      "median_optimizer_steps_per_second": 177.65439997664694,
+      "max_process_rss_kib": 1778624,
+      "peak_torch_vram_bytes": 68947968
+    },
+    {
+      "source": "artifacts/rl/benchmark-recheck-h0niL30X/benchmark-cuda-20261214T211646Z-1yfsqm7f/benchmark.json",
+      "training": {
+        "board_size": "10x10",
+        "episodes": 8000,
+        "device": "cuda",
+        "learning_rate": 0.00025,
+        "gamma": 1.0,
+        "batch_size": 64,
+        "replay_capacity": 20000,
+        "replay_warmup": 512,
+        "train_every": 4,
+        "epsilon_start": 1.0,
+        "epsilon_end": 0.05,
+        "epsilon_decay_steps": 20000,
+        "target_sync_interval": 500,
+        "max_shots": null,
+        "max_env_steps": 8000,
+        "seed": 2026,
+        "eval_seed": 9126,
+        "test_seed": 14226,
+        "eval_episodes": 100,
+        "eval_every": 100,
+        "eval_every_steps": null,
+        "early_stopping_patience": 0,
+        "max_grad_norm": null,
+        "hidden_sizes": [
+          128,
+          128
+        ]
+      },
+      "device": "cuda:0",
+      "threads": 4,
+      "model_dimensions": [
+        410,
+        100
+      ],
+      "hidden_sizes": [
+        128,
+        128
+      ],
+      "num_parameters": 82020,
+      "python": "3.12.16",
+      "torch": "2.12.1+cu130",
+      "git_revision": "b4e0cecccadff1e009df35be6ded5646d45e9563",
+      "git_dirty": false,
+      "gpu_name": "NVIDIA GeForce RTX 5070 Laptop GPU",
+      "gpu_telemetry_at_end": "index, driver_version, temperature.gpu, power.draw [W]\n0, 592.15, 64, 28.62 W",
+      "warmup_env_steps": 1000,
+      "repeats": [
+        {
+          "seconds": 7.814980066003045,
+          "env_steps": 8000,
+          "optimizer_steps": 1873,
+          "episodes": 84,
+          "steps_per_second": 1023.6750359481829,
+          "optimizer_steps_per_second": 239.66791779136832,
+          "max_process_rss_kib": 1778044,
+          "peak_torch_vram_bytes": 69216768
+        },
+        {
+          "seconds": 8.05941040700418,
+          "env_steps": 8000,
+          "optimizer_steps": 1873,
+          "episodes": 84,
+          "steps_per_second": 992.6284425281845,
+          "optimizer_steps_per_second": 232.3991341069112,
+          "max_process_rss_kib": 1804604,
+          "peak_torch_vram_bytes": 69216768
+        },
+        {
+          "seconds": 8.27537869400112,
+          "env_steps": 8000,
+          "optimizer_steps": 1873,
+          "episodes": 84,
+          "steps_per_second": 966.7231308458737,
+          "optimizer_steps_per_second": 226.3340530092902,
+          "max_process_rss_kib": 1805404,
+          "peak_torch_vram_bytes": 69216768
+        }
+      ],
+      "median_seconds": 8.05941040700418,
+      "median_steps_per_second": 992.6284425281845,
+      "median_optimizer_steps_per_second": 232.3991341069112,
+      "max_process_rss_kib": 1805404,
+      "peak_torch_vram_bytes": 69216768
+    }
+  ]
+}

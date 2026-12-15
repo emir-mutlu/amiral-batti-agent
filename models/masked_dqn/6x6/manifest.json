@@ -1,0 +1,178 @@
+{
+  "checkpoints": [
+    {
+      "file": "baseline-1000ep-best.pt",
+      "source_checkpoint": "artifacts/rl/train-20261214T051853Z-dyr1xu_l/best_model.pt",
+      "source_training_run": "artifacts/rl/train-20261214T051853Z-dyr1xu_l",
+      "published_report": "reports/rl/training/baseline-1000-episodes",
+      "bytes": 67989,
+      "sha256": "e8d93b7fef4493504a538054c1e4dade06b38f4bedd2f2974cd559df6ca1d596",
+      "validation": {
+        "episode": 600,
+        "env_steps": 18475,
+        "mean_shots": 28.53,
+        "completion_rate": 1.0
+      },
+      "hyperparameters": {
+        "board_size": "6x6",
+        "episodes": 1000,
+        "device": "cpu",
+        "learning_rate": 0.001,
+        "gamma": 1.0,
+        "batch_size": 64,
+        "replay_capacity": 20000,
+        "replay_warmup": 512,
+        "train_every": 4,
+        "epsilon_start": 1.0,
+        "epsilon_end": 0.05,
+        "epsilon_decay_steps": 20000,
+        "target_sync_interval": 100,
+        "max_shots": null,
+        "max_env_steps": null,
+        "seed": 2026,
+        "eval_seed": 9126,
+        "test_seed": 14226,
+        "eval_episodes": 100,
+        "eval_every": 100,
+        "eval_every_steps": null,
+        "early_stopping_patience": 0,
+        "max_grad_norm": null
+      }
+    },
+    {
+      "file": "lr-batch-tuning-best.pt",
+      "source_checkpoint": "artifacts/rl/tune-20261214T053229Z-e619magy/best_model.pt",
+      "source_training_run": "artifacts/rl/tune-20261214T053229Z-e619magy/grid-20261214T053403Z-wff9yals",
+      "published_report": "reports/rl/tuning/grid/grid-20261214T053403Z-wff9yals",
+      "bytes": 67989,
+      "sha256": "6859ae7a66170cc6baaebf30eef7111855c91f0e9fcbc0b734c22c25dc292575",
+      "validation": {
+        "episode": 990,
+        "env_steps": 30000,
+        "mean_shots": 27.42,
+        "completion_rate": 1.0
+      },
+      "hyperparameters": {
+        "board_size": "6x6",
+        "episodes": 30000,
+        "device": "cpu",
+        "learning_rate": 0.0005,
+        "gamma": 1.0,
+        "batch_size": 64,
+        "replay_capacity": 20000,
+        "replay_warmup": 512,
+        "train_every": 4,
+        "epsilon_start": 1.0,
+        "epsilon_end": 0.05,
+        "epsilon_decay_steps": 20000,
+        "target_sync_interval": 100,
+        "max_shots": null,
+        "max_env_steps": 30000,
+        "seed": 2026,
+        "eval_seed": 9126,
+        "test_seed": 14226,
+        "eval_episodes": 100,
+        "eval_every": 100,
+        "eval_every_steps": 3000,
+        "early_stopping_patience": 0,
+        "max_grad_norm": null
+      }
+    },
+    {
+      "file": "tuned-10000ep-best.pt",
+      "source_checkpoint": "artifacts/rl/train-20261214T054753Z-e7y37c96/best_model.pt",
+      "source_training_run": "artifacts/rl/train-20261214T054753Z-e7y37c96",
+      "published_report": "reports/rl/training/tuned-10000-episodes",
+      "bytes": 67989,
+      "sha256": "b9f3e798ddaeab092ed9caeac7bfbf4be385022451e08f52b0f351275afe4ef6",
+      "validation": {
+        "episode": 9500,
+        "env_steps": 222450,
+        "mean_shots": 19.97,
+        "completion_rate": 1.0
+      },
+      "hyperparameters": {
+        "board_size": "6x6",
+        "episodes": 10000,
+        "device": "cpu",
+        "learning_rate": 0.0005,
+        "gamma": 1.0,
+        "batch_size": 64,
+        "replay_capacity": 20000,
+        "replay_warmup": 512,
+        "train_every": 4,
+        "epsilon_start": 1.0,
+        "epsilon_end": 0.05,
+        "epsilon_decay_steps": 20000,
+        "target_sync_interval": 100,
+        "max_shots": null,
+        "max_env_steps": null,
+        "seed": 2026,
+        "eval_seed": 9126,
+        "test_seed": 14226,
+        "eval_episodes": 100,
+        "eval_every": 500,
+        "eval_every_steps": null,
+        "early_stopping_patience": 0,
+        "max_grad_norm": null
+      }
+    },
+    {
+      "file": "final-best.pt",
+      "source_checkpoint": "artifacts/rl/tune-20261214T100520Z-h1wmv59y/best_model.pt",
+      "source_training_run": "artifacts/rl/tune-20261214T100520Z-h1wmv59y/grid-20261214T101230Z-olgvc_mb",
+      "published_report": "reports/rl/sequential/target-sync",
+      "bytes": 67989,
+      "sha256": "b769ed4d4248a8d9217977d6b0e8267ee4e4051af62eb4c21a7869dd14ba5921",
+      "validation": {
+        "episode": 5932,
+        "env_steps": 144000,
+        "mean_shots": 19.39,
+        "completion_rate": 1.0
+      },
+      "selection": {
+        "training_seeds": [
+          2026,
+          2027,
+          2028
+        ],
+        "mean_best_validation_shots": 19.793333333333333
+      },
+      "hyperparameters": {
+        "board_size": "6x6",
+        "episodes": 240000,
+        "device": "cpu",
+        "learning_rate": 0.0005,
+        "gamma": 1.0,
+        "batch_size": 64,
+        "replay_capacity": 20000,
+        "replay_warmup": 512,
+        "train_every": 4,
+        "epsilon_start": 1.0,
+        "epsilon_end": 0.05,
+        "epsilon_decay_steps": 20000,
+        "target_sync_interval": 500,
+        "max_shots": null,
+        "max_env_steps": 240000,
+        "seed": 2026,
+        "eval_seed": 9126,
+        "test_seed": 14226,
+        "eval_episodes": 100,
+        "eval_every": 100,
+        "eval_every_steps": 12000,
+        "early_stopping_patience": 0,
+        "max_grad_norm": null
+      },
+      "inference_smoke": {
+        "device": "cpu",
+        "seed": "smoke:phase08-final-best:6x6:0",
+        "completed": true,
+        "legal_unique_shots": 17,
+        "q_output_shape": [
+          1,
+          36
+        ]
+      }
+    }
+  ]
+}

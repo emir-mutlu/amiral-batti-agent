@@ -1,0 +1,94 @@
+{
+  "grid": [
+    {
+      "learning_rate": 0.0005,
+      "batch_size": 64,
+      "runs": 1,
+      "completion_rate": 1.0,
+      "std_completion_rate": 0.0,
+      "mean_shots": 27.42,
+      "std_mean_shots": 0.0,
+      "representative_run": "artifacts/rl/tune-20261214T053229Z-e619magy/grid-20261214T053403Z-wff9yals",
+      "representative_seed": 2026
+    },
+    {
+      "learning_rate": 0.001,
+      "batch_size": 64,
+      "runs": 1,
+      "completion_rate": 1.0,
+      "std_completion_rate": 0.0,
+      "mean_shots": 28.83,
+      "std_mean_shots": 0.0,
+      "representative_run": "artifacts/rl/tune-20261214T053229Z-e619magy/grid-20261214T053505Z-cuw_wx65",
+      "representative_seed": 2026
+    },
+    {
+      "learning_rate": 0.0005,
+      "batch_size": 32,
+      "runs": 1,
+      "completion_rate": 1.0,
+      "std_completion_rate": 0.0,
+      "mean_shots": 29.11,
+      "std_mean_shots": 0.0,
+      "representative_run": "artifacts/rl/tune-20261214T053229Z-e619magy/grid-20261214T053333Z-lign4i67",
+      "representative_seed": 2026
+    },
+    {
+      "learning_rate": 0.001,
+      "batch_size": 32,
+      "runs": 1,
+      "completion_rate": 1.0,
+      "std_completion_rate": 0.0,
+      "mean_shots": 29.15,
+      "std_mean_shots": 0.0,
+      "representative_run": "artifacts/rl/tune-20261214T053229Z-e619magy/grid-20261214T053434Z-j739xg7a",
+      "representative_seed": 2026
+    },
+    {
+      "learning_rate": 0.0001,
+      "batch_size": 32,
+      "runs": 1,
+      "completion_rate": 1.0,
+      "std_completion_rate": 0.0,
+      "mean_shots": 30.01,
+      "std_mean_shots": 0.0,
+      "representative_run": "artifacts/rl/tune-20261214T053229Z-e619magy/grid-20261214T053229Z-pk_v2np2",
+      "representative_seed": 2026
+    },
+    {
+      "learning_rate": 0.0001,
+      "batch_size": 64,
+      "runs": 1,
+      "completion_rate": 1.0,
+      "std_completion_rate": 0.0,
+      "mean_shots": 30.07,
+      "std_mean_shots": 0.0,
+      "representative_run": "artifacts/rl/tune-20261214T053229Z-e619magy/grid-20261214T053302Z-gjsyth18",
+      "representative_seed": 2026
+    }
+  ],
+  "ranked": [
+    {
+      "learning_rate": 0.0005,
+      "batch_size": 64,
+      "runs": 3,
+      "completion_rate": 1.0,
+      "std_completion_rate": 0.0,
+      "mean_shots": 27.786666666666665,
+      "std_mean_shots": 0.41063636251825264,
+      "representative_run": "artifacts/rl/tune-20261214T053229Z-e619magy/grid-20261214T053403Z-wff9yals",
+      "representative_seed": 2026
+    },
+    {
+      "learning_rate": 0.001,
+      "batch_size": 64,
+      "runs": 3,
+      "completion_rate": 1.0,
+      "std_completion_rate": 0.0,
+      "mean_shots": 28.503333333333334,
+      "std_mean_shots": 0.778088826691543,
+      "representative_run": "artifacts/rl/tune-20261214T053229Z-e619magy/repeat-20261214T053716Z-gf5pmgzw",
+      "representative_seed": 2028
+    }
+  ]
+}

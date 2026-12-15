@@ -174,3 +174,35 @@ def legend_html(heat: bool = False, ships: bool = False) -> str:
     html.append(f"<span><i style='background:none;border:2.5px solid {NAVY}'></i>son atış</span>")
     html.append("</div>")
     return "".join(html)
+
+
+def decision_grid_svg(size: int, values: tuple[float, ...], legal: tuple[bool, ...],
+                      action: int, *, label: str, probability_scale: bool = False) -> str:
+    """Draw a decision-time grid without access to the game board."""
+    eligible = [value for value, allowed in zip(values, legal, strict=True) if allowed]
+    lo, hi = (0.0, 1.0) if probability_scale else (min(eligible), max(eligible))
+    span = hi - lo
+    extent = size * CELL + MARGIN + 3
+    title = escape(label)
+    parts = [f"<svg viewBox='0 0 {extent} {extent}' role='img' aria-label='{title}' "
+             "style='width:100%;max-width:440px;display:block;margin:auto'>"]
+    for i in range(size):
+        axis = MARGIN + i * CELL + (CELL - GAP) / 2
+        parts.append(f"<text x='{axis}' y='17' text-anchor='middle' fill='{MUTED}'>{chr(65 + i)}</text>")
+        parts.append(f"<text x='12' y='{axis + 5}' text-anchor='middle' fill='{MUTED}'>{i + 1}</text>")
+    for i, (value, allowed) in enumerate(zip(values, legal, strict=True)):
+        row, col = divmod(i, size)
+        x, y = _xy((row, col))
+        ratio = ((value - lo) / span if span else 0.5) if allowed else 0.0
+        fill = ramp_color(ratio * 0.75) if allowed else ZERO
+        text = fmt_p(value) if allowed else "–"
+        color = "#fff" if ratio >= 0.65 else INK
+        stroke = NAVY if i == action else "none"
+        cell_title = f"{cell_to_label((row, col))} · {title} {text}" if allowed else f"{cell_to_label((row, col))} · maskeli"
+        if i == action:
+            cell_title += " · seçilen atış"
+        parts.append(f"<rect x='{x}' y='{y}' width='{CELL-GAP}' height='{CELL-GAP}' rx='5' fill='{fill}' "
+                     f"stroke='{stroke}' stroke-width='3'><title>{cell_title}</title></rect>")
+        parts.append(f"<text x='{x+(CELL-GAP)/2}' y='{y+23}' text-anchor='middle' fill='{color}' "
+                     f"font-size='10' pointer-events='none'>{text}</text>")
+    return "".join(parts) + "</svg>"

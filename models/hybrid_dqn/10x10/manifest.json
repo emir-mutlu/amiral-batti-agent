@@ -1,0 +1,103 @@
+{
+  "board_size": "10x10",
+  "checkpoints": [
+    {
+      "file": "final-best.pt",
+      "source_checkpoint": "artifacts/rl/tune-20261215T083404Z-5f_gkh8a/grid-20261215T083404Z-nsmdhnvm/best_model.pt",
+      "source_training_run": "artifacts/rl/tune-20261215T083404Z-5f_gkh8a/grid-20261215T083404Z-nsmdhnvm",
+      "sha256": "18da4afa6b1d078e774aaf8dd96fc6e5cb0d9697ea09bebbed8565a8e37cff86",
+      "bytes": 893077,
+      "schema": 2,
+      "dimensions": [
+        510,
+        100
+      ],
+      "num_parameters": 222308,
+      "hyperparameters": {
+        "board_size": "10x10",
+        "episodes": 960000,
+        "device": "cpu",
+        "learning_rate": 0.0001,
+        "gamma": 1.0,
+        "batch_size": 64,
+        "replay_capacity": 20000,
+        "replay_warmup": 512,
+        "train_every": 4,
+        "epsilon_start": 1.0,
+        "epsilon_end": 0.05,
+        "epsilon_decay_steps": 80000,
+        "target_sync_interval": 500,
+        "max_shots": null,
+        "max_env_steps": 960000,
+        "seed": 2026,
+        "eval_seed": 9126,
+        "test_seed": 14226,
+        "eval_episodes": 100,
+        "eval_every": 100,
+        "eval_every_steps": 24000,
+        "early_stopping_patience": 0,
+        "max_grad_norm": null,
+        "hidden_sizes": [
+          256,
+          256
+        ],
+        "encoder": "observation-csp-v1"
+      },
+      "feature_spec": {
+        "name": "observation-csp-v1",
+        "rng": "public-observation-json-sha256-v1",
+        "csp": {
+          "seed": 0,
+          "n_samples": 1000,
+          "min_samples": 100,
+          "max_search_space": 400000,
+          "max_solutions": 200000,
+          "use_monte_carlo": true,
+          "empty_board_samples": 50000,
+          "attempts_per_sample": 200,
+          "max_covers": 20000,
+          "hit_weight": 20,
+          "method_order": [
+            "exact",
+            "monte_carlo",
+            "approx"
+          ]
+        }
+      },
+      "validation": {
+        "board": "10x10",
+        "agent": "Hybrid",
+        "seed": 2026,
+        "env_steps": 912000,
+        "episode": 14486,
+        "mean_shots": 53.45,
+        "completion_rate": 1,
+        "boards": 100
+      },
+      "final_validation": {
+        "board": "10x10",
+        "agent": "Hybrid",
+        "seed": 2026,
+        "env_steps": 960000,
+        "episode": 15310,
+        "mean_shots": 54.3,
+        "completion_rate": 1,
+        "boards": 100
+      },
+      "training_seconds": 9803.031655032828,
+      "validation_seconds": 2245.1656471450697,
+      "optimizer_steps": 239873,
+      "device": "cpu",
+      "threads": 4,
+      "verification": {
+        "model": "models/hybrid_dqn/10x10/final-best.pt",
+        "sha256": "18da4afa6b1d078e774aaf8dd96fc6e5cb0d9697ea09bebbed8565a8e37cff86",
+        "source_run": "artifacts/rl/tune-20261215T083404Z-5f_gkh8a/grid-20261215T083404Z-nsmdhnvm",
+        "smoke_seed": "smoke:phase10:10x10",
+        "legal_unique_shots": 47,
+        "validation_boards_reproduced": 100
+      }
+    }
+  ],
+  "held_out_test_executed": false
+}

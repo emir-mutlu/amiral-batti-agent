@@ -22,3 +22,6 @@ Thumbs.db
 
 # Yerel araç ayarları
 .claude/
+
+# Local RL runs and checkpoints
+/artifacts/rl/

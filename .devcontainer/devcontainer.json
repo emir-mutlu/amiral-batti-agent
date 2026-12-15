@@ -1,0 +1,25 @@
+{
+  "name": "Amiral Battı (CPU)",
+  "build": {
+    "dockerfile": "Dockerfile",
+    "context": "..",
+    "args": {
+      "TORCH_VERSION": "2.12.1+cpu",
+      "TORCH_INDEX_URL": "https://download.pytorch.org/whl/cpu"
+    }
+  },
+  "remoteUser": "vscode",
+  "customizations": {
+    "vscode": {
+      "extensions": ["ms-python.python", "ms-python.vscode-pylance"],
+      "settings": {
+        "python.defaultInterpreterPath": "/opt/venv/bin/python"
+      }
+    }
+  },
+  "forwardPorts": [8501],
+  "portsAttributes": {
+    "8501": {"label": "Amiral Battı Streamlit", "onAutoForward": "notify"}
+  },
+  "postCreateCommand": ["/opt/venv/bin/python", "-m", "pip", "install", "-e", ".[dev,app,plots]"]
+}

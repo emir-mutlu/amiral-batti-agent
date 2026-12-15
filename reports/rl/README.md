@@ -1,4 +1,10 @@
-# Phase 08 Masked DQN experiments
+# Masked DQN experiments
+
+## Phase 10 · CSP + Masked DQN
+
+The [hybrid report](hybrid/README.md) compares the released models and a separate matched-seed baseline. With training seed 2026, the hybrid best checkpoint used 0.50 more shots on 6×6, 1.92 fewer on 8×8 and 12.18 fewer on 10×10. These are validation results from one hybrid training seed. [Paired results](hybrid/comparison.csv) · [Validation curves](hybrid/validation.png)
+
+## Phase 08 Masked DQN experiments
 
 These experiments established a reproducible 6×6 Masked DQN training pipeline, measured its CPU and CUDA throughput, and selected training settings through a joint grid and three sequential sweeps. The agent uses a 150→64→64→36 Q-network, an action mask, CPU replay, and a reward of −1 per shot. Model selection maximizes validation completion rate, then minimizes mean shots. Validation uses greedy action selection with epsilon set to zero.
 
@@ -202,4 +208,4 @@ The [checkpoint inventory](checkpoint_inventory.csv) records exact byte counts f
 
 The closeout CPU regression suite passed 312 tests. Two CUDA tests were skipped because the regression environment used the CPU PyTorch wheel. The suite emitted two multiprocessing `fork` deprecation warnings. The CUDA smoke results above come from the recorded experiment.
 
-The planned Masked DQN tuning sequence is complete. CSP + Masked DQN integration and the comprehensive held-out comparison are still pending. The selected 6×6 inference checkpoint is [final-best.pt](../../models/masked_dqn/6x6/final-best.pt). It is a byte-for-byte copy of the target-sync winner. The [model manifest](../../models/masked_dqn/6x6/manifest.json) records its source, size, SHA-256 hash, and the CPU inference smoke result. The model finished one internal smoke board with 17 legal, unique shots. This board was used only to check inference plumbing. The earlier checkpoint files and manifest entries are preserved. [Artifact verification](sequential/verification.json)
+The planned Masked DQN tuning sequence is complete. Hybrid training is documented above. Held-out evaluation remains open. The selected 6×6 inference checkpoint is [final-best.pt](../../models/masked_dqn/6x6/final-best.pt). It is a byte-for-byte copy of the target-sync winner. The [model manifest](../../models/masked_dqn/6x6/manifest.json) records its source, size, SHA-256 hash, and the CPU inference smoke result. The model finished one internal smoke board with 17 legal, unique shots. This board was used only to check inference plumbing. The earlier checkpoint files and manifest entries are preserved. [Artifact verification](sequential/verification.json)

@@ -2,6 +2,12 @@
 
 The selected 256/256 configuration achieved **67.67 ± 3.82 mean shots** across three best validation checkpoints. The dispersion is the sample standard deviation across training seeds. Seed 2027 produced the lowest individual mean, **65.30 shots** at 696,000 environment steps, and supplies the released final model. Each seed's best and end-of-budget checkpoints achieved 100% completion on validation. [Multi-seed results](multi-seed.json) · [Released checkpoints](../../../models/masked_dqn/10x10/manifest.json)
 
+## How the 10×10 model improved
+
+We started with the 128/128 network selected for 8×8. On 10×10 it needed **71.73 shots** per validation game at its best checkpoint. Widening the network to 256/256 brought that figure to **70.06**. Reducing the learning rate to 0.0001 brought it to **67.64**. Extending exploration from 20,000 to 80,000 decay steps brought it to **65.63**.
+
+Across these four [training runs](runs.csv), we kept seed 2026, the 960,000-step budget and the 100 validation boards fixed. The last configuration used **6.10 fewer shots per game (8.5%)** than the starting configuration. Repeating the selected settings across three seeds gave a mean of **67.67 shots**. All figures in this comparison come from the standard Masked DQN.
+
 ## Experimental method
 
 We cross-checked eight completed training runs across six tuning directories against their configuration, training metrics, per-board validation logs, tuning summaries and best-checkpoint metadata. Every run used the same ordered manifest of 100 boards from validation seed 9126, evaluated with greedy masked action selection every 24,000 steps. Each run used 960,000 environment steps and 239,873 Adam updates on CPU with four PyTorch threads. The recorded source revision is the same for all eight runs. Seed 2026 was used for the architecture, learning rate and epsilon decay comparisons. Shared reference runs appear in multiple comparisons. [Verified run inventory](runs.csv) · [Validation curve data](validation-curves.csv)

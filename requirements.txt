@@ -1,5 +1,8 @@
+--extra-index-url https://download.pytorch.org/whl/cpu
 # Çekirdek kod (amiral_batti paketi) yalnızca Python standart kütüphanesini kullanır.
-# Aşağıdakiler testler, grafikler ve demo arayüzü içindir.
+# Aşağıdakiler testler, grafikler, RL ajanları ve demo arayüzü içindir.
 pytest>=8
 matplotlib>=3.8
 streamlit>=1.56  # st.navigation(position="top"), yatay konteynerler, segmented_control(required=...)
+torch==2.12.1+cpu; sys_platform != "darwin"
+torch==2.12.1; sys_platform == "darwin"

@@ -4,6 +4,18 @@ These experiments established a reproducible 6×6 Masked DQN training pipeline, 
 
 The [run index](run_index.json) maps the published data to the original repository-relative artifact locations. Configurations, summaries, and raw metric CSVs are available for each training run. Existing learning curves are included for the 1,000-episode baseline and 10,000-episode run.
 
+## Phase 08 model comparison
+
+The three board sizes have separate fleets, feature vectors, validation manifests and training budgets. Mean shots describes performance within each board size. The values below summarize the chosen configurations across seeds 2026, 2027 and 2028. The sample SD is computed from the three best-checkpoint means for each board size.
+
+| Board | Network | Learning rate | Epsilon decay | Training steps per seed | Best checkpoints, mean ± sample SD | Released checkpoint |
+| --- | --- | ---: | ---: | ---: | ---: | --- |
+| 6×6 | 150 → 64 → 64 → 36 | 0.0005 | 20,000 | 240,000 | 19.79 ± 0.48 | Seed 2026, 19.39 at 144,000 steps |
+| 8×8 | 264 → 128 → 128 → 64 | 0.00025 | 20,000 | 960,000 | 37.41 ± 0.47 | Seed 2027, 37.02 at 744,000 steps |
+| 10×10 | 410 → 256 → 256 → 100 | 0.0001 | 80,000 | 960,000 | 67.67 ± 3.82 | Seed 2027, 65.30 at 696,000 steps |
+
+All released checkpoints completed 100% of their board-specific validation games. The configurations share batch size 64, replay capacity 20,000, replay warm-up 512, training every four environment steps, target sync every 500 optimizer updates and gamma 1.0. The 8×8 and 10×10 final runs used four CPU threads. The larger spread on 10×10 reflects seed sensitivity in the observed runs. Model selection used validation. Held-out evaluation remains a Phase 11 milestone. [6×6 model manifest](../../models/masked_dqn/6x6/manifest.json) · [8×8 report](8x8/README.md) · [10×10 report](10x10/README.md) · [10×10 model manifest](../../models/masked_dqn/10x10/manifest.json)
+
 ## 8×8 Masked DQN closeout
 
 The selected 128/128 model configuration averaged **37.41 ± 0.47** shots across three best validation checkpoints. Each run used 960,000 environment steps. Seed 2027 produced the lowest individual validation mean of **37.02** shots. The 8×8 report covers the tuning rationale, learning curves, CPU and CUDA measurements, and checkpoint verification. The sections below retain the 6×6 experiments. [8×8 report](8x8/README.md) · [8×8 checkpoint manifest](../../models/masked_dqn/8x8/manifest.json)

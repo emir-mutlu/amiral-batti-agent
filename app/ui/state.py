@@ -10,7 +10,7 @@ from pathlib import Path
 
 import streamlit as st
 
-from amiral_batti.agents import AGENT_DESCRIPTIONS, AGENT_FACTORIES, ProbabilisticAgent
+from amiral_batti.agents import AGENT_DESCRIPTIONS as CLASSIC_DESCRIPTIONS, ProbabilisticAgent
 from amiral_batti.board import Board, ShotOutcome
 from amiral_batti.config import CONFIGS, get_config
 from amiral_batti.experiment import load_game_rows
@@ -18,11 +18,15 @@ from amiral_batti.generator import PLACEMENT_LABELS, generate_board
 from amiral_batti.observation import Observation
 from amiral_batti.probability import NoConsistentLayoutError, ProbabilityMap
 
+from app.ui.agents import RL_DESCRIPTIONS, RL_LABELS
+
+AGENT_DESCRIPTIONS = {**CLASSIC_DESCRIPTIONS, **RL_DESCRIPTIONS}
+
 ROOT = Path(__file__).resolve().parents[2]
 RESULTS = ROOT / "results"
 
 AGENT_ORDER = ["probabilistic", "hunt_target_plus", "hunt_target_parity", "hunt_target", "random", "oracle",
-               "datagenetics"]
+               "datagenetics", *RL_LABELS]
 AGENT_SHORT = {
     "random": "Rastgele",
     "hunt_target": "Hunt-target",
@@ -31,6 +35,7 @@ AGENT_SHORT = {
     "probabilistic": "Olasılıksal ajan",
     "oracle": "Oracle (üst sınır)",
     "datagenetics": "DataGenetics yoğunluğu",
+    **RL_LABELS,
 }
 PLACEMENTS = ("uniform", "adversarial")
 
@@ -69,7 +74,7 @@ def sidebar() -> Settings:
         config_name = st.segmented_control("Tahta", list(CONFIGS), default="6x6", required=True, key="config_name",
                                            format_func=board_label, width="stretch")
         st.caption("Gemiler: " + ", ".join(map(str, CONFIGS[config_name].ship_lengths)))
-        agent_name = st.selectbox("Ajan", [a for a in AGENT_ORDER if a in AGENT_FACTORIES], key="agent_name",
+        agent_name = st.selectbox("Ajan", AGENT_ORDER, key="agent_name",
                                   format_func=lambda n: AGENT_SHORT.get(n, n))
         st.caption(AGENT_DESCRIPTIONS.get(agent_name, ""))
         placement = st.segmented_control(
@@ -79,15 +84,16 @@ def sidebar() -> Settings:
                  "tahtada en düşük olasılık verdiği kenar hücrelerine kaydırılır (ek deney).")
         st.markdown("<div class='ab-side-title'>Görünüm</div>", unsafe_allow_html=True)
         show_ships = st.toggle("Gizli gemileri göster", value=False, key="show_ships")
-        show_heat = st.toggle("Olasılık ısı haritası", value=False, key="show_heat",
-                              help="Gözlemlerle tutarlı yerleşimlerden her hücrenin gemi olasılığı: küçük "
-                                   "durumda tam sayım (CSP), büyük durumda Monte Carlo örnekleme.")
-        with st.expander("Tohumlar (tekrar üretilebilirlik)"):
+        show_heat = agent_name not in RL_LABELS and st.toggle(
+            "Olasılık ısı haritası", value=False, key="show_heat",
+            help="Açık gözlemden hesaplanan hücre olasılıklarını gösterir.",
+        )
+        with st.expander("Seed ayarları (tekrar üretilebilirlik)"):
             if "board_seed" not in st.session_state:
                 st.session_state["board_seed"] = "0"
-            board_seed = st.text_input("Tahta tohumu", key="board_seed",
-                                       help="Aynı tohum her bilgisayarda aynı tahtayı üretir.")
-            agent_seed = st.text_input("Ajan tohumu", value="0", key="agent_seed",
+            board_seed = st.text_input("Tahta seed’i", key="board_seed",
+                                       help="Aynı seed her bilgisayarda aynı tahtayı üretir.")
+            agent_seed = st.text_input("Ajan seed’i", value="0", key="agent_seed",
                                        help="Eşit olasılıklı hücreler arasındaki seçimi belirler.")
         st.button("Yeni rastgele tahta", icon=":material/casino:", on_click=_new_board_seed, width="stretch")
         st.markdown("<div class='ab-side-foot'>Grup 2 · Emir Mutlu, Toprak Gürsoy, Furkan Aydın, "

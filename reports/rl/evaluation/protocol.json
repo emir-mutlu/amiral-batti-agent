@@ -1,0 +1,350 @@
+{
+  "split": "test",
+  "seed": 14226,
+  "games": 1000,
+  "sizes": [
+    "6x6",
+    "8x8",
+    "10x10"
+  ],
+  "placement": "uniform",
+  "roster": {
+    "6x6": [
+      "random",
+      "hunt_target",
+      "hunt_target_parity",
+      "hunt_target_plus",
+      "probabilistic",
+      "oracle",
+      "datagenetics",
+      "masked_dqn",
+      "hybrid_dqn"
+    ],
+    "8x8": [
+      "random",
+      "hunt_target",
+      "hunt_target_parity",
+      "hunt_target_plus",
+      "probabilistic",
+      "oracle",
+      "datagenetics",
+      "masked_dqn",
+      "hybrid_dqn",
+      "masked_dqn_2026"
+    ],
+    "10x10": [
+      "random",
+      "hunt_target",
+      "hunt_target_parity",
+      "hunt_target_plus",
+      "probabilistic",
+      "oracle",
+      "datagenetics",
+      "masked_dqn",
+      "hybrid_dqn",
+      "masked_dqn_2026"
+    ]
+  },
+  "models": {
+    "6x6": {
+      "masked_dqn": {
+        "path": "masked_dqn/6x6/final-best.pt",
+        "sha256": "b769ed4d4248a8d9217977d6b0e8267ee4e4051af62eb4c21a7869dd14ba5921",
+        "seed": 2026,
+        "feature_spec": {
+          "name": "observation-v1"
+        }
+      },
+      "hybrid_dqn": {
+        "path": "hybrid_dqn/6x6/final-best.pt",
+        "sha256": "6341a381a82835f8fb4f880f398e184544b1ceddc4e97e83346981baa7bea99d",
+        "seed": 2026,
+        "feature_spec": {
+          "name": "observation-csp-v1",
+          "rng": "public-observation-json-sha256-v1",
+          "csp": {
+            "seed": 0,
+            "n_samples": 1000,
+            "min_samples": 100,
+            "max_search_space": 400000,
+            "max_solutions": 200000,
+            "use_monte_carlo": true,
+            "empty_board_samples": 50000,
+            "attempts_per_sample": 200,
+            "max_covers": 20000,
+            "hit_weight": 20,
+            "method_order": [
+              "exact",
+              "monte_carlo",
+              "approx"
+            ]
+          }
+        }
+      }
+    },
+    "8x8": {
+      "masked_dqn": {
+        "path": "masked_dqn/8x8/final-best.pt",
+        "sha256": "4c1a5887608cbcba6e472c0a5395aace73c20222d28037d0058afed6082b6937",
+        "seed": 2027,
+        "feature_spec": {
+          "name": "observation-v1"
+        }
+      },
+      "hybrid_dqn": {
+        "path": "hybrid_dqn/8x8/final-best.pt",
+        "sha256": "041ef9fd8f6dd4216f1c2fa7435aabf8f9f131da4709c2c99a84d0ab726fbd21",
+        "seed": 2026,
+        "feature_spec": {
+          "name": "observation-csp-v1",
+          "rng": "public-observation-json-sha256-v1",
+          "csp": {
+            "seed": 0,
+            "n_samples": 1000,
+            "min_samples": 100,
+            "max_search_space": 400000,
+            "max_solutions": 200000,
+            "use_monte_carlo": true,
+            "empty_board_samples": 50000,
+            "attempts_per_sample": 200,
+            "max_covers": 20000,
+            "hit_weight": 20,
+            "method_order": [
+              "exact",
+              "monte_carlo",
+              "approx"
+            ]
+          }
+        }
+      },
+      "masked_dqn_2026": {
+        "path": "masked_dqn/8x8/seed-2026-best.pt",
+        "sha256": "87d7577240558f4b20ab0b862d5f743318b3b7de9641d850cfa356c5d6a453c5",
+        "seed": 2026,
+        "feature_spec": {
+          "name": "observation-v1"
+        }
+      }
+    },
+    "10x10": {
+      "masked_dqn": {
+        "path": "masked_dqn/10x10/final-best.pt",
+        "sha256": "030647828e9dd3857e5a6e5f8f06e99318327e474a76328b64f7268ae9668c5f",
+        "seed": 2027,
+        "feature_spec": {
+          "name": "observation-v1"
+        }
+      },
+      "hybrid_dqn": {
+        "path": "hybrid_dqn/10x10/final-best.pt",
+        "sha256": "18da4afa6b1d078e774aaf8dd96fc6e5cb0d9697ea09bebbed8565a8e37cff86",
+        "seed": 2026,
+        "feature_spec": {
+          "name": "observation-csp-v1",
+          "rng": "public-observation-json-sha256-v1",
+          "csp": {
+            "seed": 0,
+            "n_samples": 1000,
+            "min_samples": 100,
+            "max_search_space": 400000,
+            "max_solutions": 200000,
+            "use_monte_carlo": true,
+            "empty_board_samples": 50000,
+            "attempts_per_sample": 200,
+            "max_covers": 20000,
+            "hit_weight": 20,
+            "method_order": [
+              "exact",
+              "monte_carlo",
+              "approx"
+            ]
+          }
+        }
+      },
+      "masked_dqn_2026": {
+        "path": "masked_dqn/10x10/seed-2026-best.pt",
+        "sha256": "ad7ce37ffb8ceba976b2ce96fbc4fd776f3d1d864d10c4df2fa43ede09fe229e",
+        "seed": 2026,
+        "feature_spec": {
+          "name": "observation-v1"
+        }
+      }
+    }
+  },
+  "python": "3.12.16",
+  "torch": "2.12.1+cpu",
+  "boards_sha256": "eb21cd7e3533e0c152cd1a0a3b161b2d6e67abd53a90dfa5064df702156d0ba2",
+  "code_sha256": "824f287f7e26a39b04abb10dec2a370c1a3bcddbb0314881a46712689318c927",
+  "coverage": {
+    "checked_roots": {
+      "train": [
+        2026,
+        2027,
+        2028
+      ],
+      "validation": [
+        9126
+      ]
+    },
+    "files": [
+      "train-20261214T050429Z-enery1dr/train_metrics.csv",
+      "train-20261214T050429Z-enery1dr/eval_metrics.csv",
+      "train-20261214T050542Z-59oi5el8/train_metrics.csv",
+      "train-20261214T050542Z-59oi5el8/eval_metrics.csv",
+      "train-20261214T051853Z-dyr1xu_l/train_metrics.csv",
+      "train-20261214T051853Z-dyr1xu_l/eval_metrics.csv",
+      "train-20261214T054753Z-e7y37c96/train_metrics.csv",
+      "train-20261214T054753Z-e7y37c96/eval_metrics.csv",
+      "train-20261214T105939Z-58nxqbyk/train_metrics.csv",
+      "train-20261214T105939Z-58nxqbyk/eval_metrics.csv",
+      "tune-20261214T053229Z-e619magy/grid-20261214T053229Z-pk_v2np2/train_metrics.csv",
+      "tune-20261214T053229Z-e619magy/grid-20261214T053229Z-pk_v2np2/eval_metrics.csv",
+      "tune-20261214T053229Z-e619magy/grid-20261214T053302Z-gjsyth18/train_metrics.csv",
+      "tune-20261214T053229Z-e619magy/grid-20261214T053302Z-gjsyth18/eval_metrics.csv",
+      "tune-20261214T053229Z-e619magy/grid-20261214T053333Z-lign4i67/train_metrics.csv",
+      "tune-20261214T053229Z-e619magy/grid-20261214T053333Z-lign4i67/eval_metrics.csv",
+      "tune-20261214T053229Z-e619magy/grid-20261214T053403Z-wff9yals/train_metrics.csv",
+      "tune-20261214T053229Z-e619magy/grid-20261214T053403Z-wff9yals/eval_metrics.csv",
+      "tune-20261214T053229Z-e619magy/grid-20261214T053434Z-j739xg7a/train_metrics.csv",
+      "tune-20261214T053229Z-e619magy/grid-20261214T053434Z-j739xg7a/eval_metrics.csv",
+      "tune-20261214T053229Z-e619magy/grid-20261214T053505Z-cuw_wx65/train_metrics.csv",
+      "tune-20261214T053229Z-e619magy/grid-20261214T053505Z-cuw_wx65/eval_metrics.csv",
+      "tune-20261214T053229Z-e619magy/repeat-20261214T053536Z-4h6jvdbc/train_metrics.csv",
+      "tune-20261214T053229Z-e619magy/repeat-20261214T053536Z-4h6jvdbc/eval_metrics.csv",
+      "tune-20261214T053229Z-e619magy/repeat-20261214T053607Z-cnkrb7mc/train_metrics.csv",
+      "tune-20261214T053229Z-e619magy/repeat-20261214T053607Z-cnkrb7mc/eval_metrics.csv",
+      "tune-20261214T053229Z-e619magy/repeat-20261214T053643Z-ynwsvyzd/train_metrics.csv",
+      "tune-20261214T053229Z-e619magy/repeat-20261214T053643Z-ynwsvyzd/eval_metrics.csv",
+      "tune-20261214T053229Z-e619magy/repeat-20261214T053716Z-gf5pmgzw/train_metrics.csv",
+      "tune-20261214T053229Z-e619magy/repeat-20261214T053716Z-gf5pmgzw/eval_metrics.csv",
+      "tune-20261214T061626Z-wxaq7rwb/grid-20261214T061626Z-qnqyp7bx/train_metrics.csv",
+      "tune-20261214T061626Z-wxaq7rwb/grid-20261214T061626Z-qnqyp7bx/eval_metrics.csv",
+      "tune-20261214T061626Z-wxaq7rwb/grid-20261214T062013Z-hdl3tqje/train_metrics.csv",
+      "tune-20261214T061626Z-wxaq7rwb/grid-20261214T062013Z-hdl3tqje/eval_metrics.csv",
+      "tune-20261214T061626Z-wxaq7rwb/grid-20261214T062400Z-ji17w6ff/train_metrics.csv",
+      "tune-20261214T061626Z-wxaq7rwb/grid-20261214T062400Z-ji17w6ff/eval_metrics.csv",
+      "tune-20261214T061626Z-wxaq7rwb/repeat-20261214T062751Z-kjh9ic11/train_metrics.csv",
+      "tune-20261214T061626Z-wxaq7rwb/repeat-20261214T062751Z-kjh9ic11/eval_metrics.csv",
+      "tune-20261214T061626Z-wxaq7rwb/repeat-20261214T063138Z-9xx9efxj/train_metrics.csv",
+      "tune-20261214T061626Z-wxaq7rwb/repeat-20261214T063138Z-9xx9efxj/eval_metrics.csv",
+      "tune-20261214T061626Z-wxaq7rwb/repeat-20261214T063526Z-wst2g8cr/train_metrics.csv",
+      "tune-20261214T061626Z-wxaq7rwb/repeat-20261214T063526Z-wst2g8cr/eval_metrics.csv",
+      "tune-20261214T061626Z-wxaq7rwb/repeat-20261214T063902Z-n7jr6lcb/train_metrics.csv",
+      "tune-20261214T061626Z-wxaq7rwb/repeat-20261214T063902Z-n7jr6lcb/eval_metrics.csv",
+      "tune-20261214T091940Z-h82meif9/grid-20261214T091940Z-syxvs325/train_metrics.csv",
+      "tune-20261214T091940Z-h82meif9/grid-20261214T091940Z-syxvs325/eval_metrics.csv",
+      "tune-20261214T091940Z-h82meif9/grid-20261214T092323Z-2wrfpe4m/train_metrics.csv",
+      "tune-20261214T091940Z-h82meif9/grid-20261214T092323Z-2wrfpe4m/eval_metrics.csv",
+      "tune-20261214T091940Z-h82meif9/grid-20261214T092902Z-5f6oida6/train_metrics.csv",
+      "tune-20261214T091940Z-h82meif9/grid-20261214T092902Z-5f6oida6/eval_metrics.csv",
+      "tune-20261214T091940Z-h82meif9/repeat-20261214T093839Z-tqpm3ao4/train_metrics.csv",
+      "tune-20261214T091940Z-h82meif9/repeat-20261214T093839Z-tqpm3ao4/eval_metrics.csv",
+      "tune-20261214T091940Z-h82meif9/repeat-20261214T094221Z-8mmetx93/train_metrics.csv",
+      "tune-20261214T091940Z-h82meif9/repeat-20261214T094221Z-8mmetx93/eval_metrics.csv",
+      "tune-20261214T091940Z-h82meif9/repeat-20261214T094601Z-5cco7xc5/train_metrics.csv",
+      "tune-20261214T091940Z-h82meif9/repeat-20261214T094601Z-5cco7xc5/eval_metrics.csv",
+      "tune-20261214T091940Z-h82meif9/repeat-20261214T095136Z-8ykx_kwi/train_metrics.csv",
+      "tune-20261214T091940Z-h82meif9/repeat-20261214T095136Z-8ykx_kwi/eval_metrics.csv",
+      "tune-20261214T100520Z-h1wmv59y/grid-20261214T100520Z-76wy5ajt/train_metrics.csv",
+      "tune-20261214T100520Z-h1wmv59y/grid-20261214T100520Z-76wy5ajt/eval_metrics.csv",
+      "tune-20261214T100520Z-h1wmv59y/grid-20261214T100855Z-pme40bxb/train_metrics.csv",
+      "tune-20261214T100520Z-h1wmv59y/grid-20261214T100855Z-pme40bxb/eval_metrics.csv",
+      "tune-20261214T100520Z-h1wmv59y/grid-20261214T101230Z-olgvc_mb/train_metrics.csv",
+      "tune-20261214T100520Z-h1wmv59y/grid-20261214T101230Z-olgvc_mb/eval_metrics.csv",
+      "tune-20261214T100520Z-h1wmv59y/repeat-20261214T101619Z-idbi12cn/train_metrics.csv",
+      "tune-20261214T100520Z-h1wmv59y/repeat-20261214T101619Z-idbi12cn/eval_metrics.csv",
+      "tune-20261214T100520Z-h1wmv59y/repeat-20261214T102000Z-shujm564/train_metrics.csv",
+      "tune-20261214T100520Z-h1wmv59y/repeat-20261214T102000Z-shujm564/eval_metrics.csv",
+      "tune-20261214T100520Z-h1wmv59y/repeat-20261214T102343Z-u10iamci/train_metrics.csv",
+      "tune-20261214T100520Z-h1wmv59y/repeat-20261214T102343Z-u10iamci/eval_metrics.csv",
+      "tune-20261214T100520Z-h1wmv59y/repeat-20261214T102736Z-2amlmh_x/train_metrics.csv",
+      "tune-20261214T100520Z-h1wmv59y/repeat-20261214T102736Z-2amlmh_x/eval_metrics.csv",
+      "tune-20261214T113702Z-b091ytxj/grid-20261214T113702Z-c4xq0av4/train_metrics.csv",
+      "tune-20261214T113702Z-b091ytxj/grid-20261214T113702Z-c4xq0av4/eval_metrics.csv",
+      "tune-20261214T113702Z-b091ytxj/grid-20261214T114626Z-kv7qsdpe/train_metrics.csv",
+      "tune-20261214T113702Z-b091ytxj/grid-20261214T114626Z-kv7qsdpe/eval_metrics.csv",
+      "tune-20261214T113702Z-b091ytxj/grid-20261214T115703Z-p6buo0ny/train_metrics.csv",
+      "tune-20261214T113702Z-b091ytxj/grid-20261214T115703Z-p6buo0ny/eval_metrics.csv",
+      "tune-20261214T194244Z-_m6qt96c/grid-20261214T194244Z-t4_ebirs/train_metrics.csv",
+      "tune-20261214T194244Z-_m6qt96c/grid-20261214T194244Z-t4_ebirs/eval_metrics.csv",
+      "tune-20261214T195213Z-k6dedu63/grid-20261214T195213Z-ag89fb__/train_metrics.csv",
+      "tune-20261214T195213Z-k6dedu63/grid-20261214T195213Z-ag89fb__/eval_metrics.csv",
+      "tune-20261214T200106Z-nyeqcby3/grid-20261214T200106Z-w59krs6f/train_metrics.csv",
+      "tune-20261214T200106Z-nyeqcby3/grid-20261214T200106Z-w59krs6f/eval_metrics.csv",
+      "tune-20261214T200959Z-8uxxzb8v/grid-20261214T200959Z-zvymg3cd/train_metrics.csv",
+      "tune-20261214T200959Z-8uxxzb8v/grid-20261214T200959Z-zvymg3cd/eval_metrics.csv",
+      "tune-20261214T201958Z-s7t05vrc/grid-20261214T201958Z-juog1pxw/train_metrics.csv",
+      "tune-20261214T201958Z-s7t05vrc/grid-20261214T201958Z-juog1pxw/eval_metrics.csv",
+      "tune-20261214T203228Z-zptfh90x/grid-20261214T203228Z-l8lekijn/train_metrics.csv",
+      "tune-20261214T203228Z-zptfh90x/grid-20261214T203228Z-l8lekijn/eval_metrics.csv",
+      "tune-20261214T203228Z-zptfh90x/grid-20261214T204228Z-e49jhkvp/train_metrics.csv",
+      "tune-20261214T203228Z-zptfh90x/grid-20261214T204228Z-e49jhkvp/eval_metrics.csv",
+      "tune-20261214T212116Z-s5hoqsi_/grid-20261214T212116Z-s4bjr2vg/train_metrics.csv",
+      "tune-20261214T212116Z-s5hoqsi_/grid-20261214T212116Z-s4bjr2vg/eval_metrics.csv",
+      "tune-20261214T212116Z-s5hoqsi_/grid-20261214T212742Z-tvyi32ml/train_metrics.csv",
+      "tune-20261214T212116Z-s5hoqsi_/grid-20261214T212742Z-tvyi32ml/eval_metrics.csv",
+      "tune-20261214T213824Z-wt44wjf2/grid-20261214T213824Z-n5dqobop/train_metrics.csv",
+      "tune-20261214T213824Z-wt44wjf2/grid-20261214T213824Z-n5dqobop/eval_metrics.csv",
+      "tune-20261214T215238Z-182av_8j/grid-20261214T215238Z-cpzvzb2i/train_metrics.csv",
+      "tune-20261214T215238Z-182av_8j/grid-20261214T215238Z-cpzvzb2i/eval_metrics.csv",
+      "tune-20261214T220418Z-oafohaba/grid-20261214T220418Z-1kmn_l3f/train_metrics.csv",
+      "tune-20261214T220418Z-oafohaba/grid-20261214T220418Z-1kmn_l3f/eval_metrics.csv",
+      "tune-20261214T223021Z-sak4cn0a/grid-20261214T223021Z-30z3w580/train_metrics.csv",
+      "tune-20261214T223021Z-sak4cn0a/grid-20261214T223021Z-30z3w580/eval_metrics.csv",
+      "tune-20261214T224704Z-sp39_i7z/grid-20261214T224704Z-6jysqdc_/train_metrics.csv",
+      "tune-20261214T224704Z-sp39_i7z/grid-20261214T224704Z-6jysqdc_/eval_metrics.csv",
+      "tune-20261214T224704Z-sp39_i7z/grid-20261214T230640Z-5mf9kc1b/train_metrics.csv",
+      "tune-20261214T224704Z-sp39_i7z/grid-20261214T230640Z-5mf9kc1b/eval_metrics.csv",
+      "tune-20261214T234724Z-twfq70ku/grid-20261214T234724Z-2lvgnpu8/train_metrics.csv",
+      "tune-20261214T234724Z-twfq70ku/grid-20261214T234724Z-2lvgnpu8/eval_metrics.csv",
+      "tune-20261214T234724Z-twfq70ku/grid-20261215T000803Z-5bg7_cz5/train_metrics.csv",
+      "tune-20261214T234724Z-twfq70ku/grid-20261215T000803Z-5bg7_cz5/eval_metrics.csv",
+      "tune-20261215T013741Z-rt_8yodf/grid-20261215T013741Z-xs6m7duo/train_metrics.csv",
+      "tune-20261215T013741Z-rt_8yodf/grid-20261215T013741Z-xs6m7duo/eval_metrics.csv",
+      "tune-20261215T015526Z-i4rq9hku/grid-20261215T015526Z-4oll9qip/train_metrics.csv",
+      "tune-20261215T015526Z-i4rq9hku/grid-20261215T015526Z-4oll9qip/eval_metrics.csv",
+      "tune-20261215T021318Z-nd3imcm3/grid-20261215T021318Z-5zk3zi44/train_metrics.csv",
+      "tune-20261215T021318Z-nd3imcm3/grid-20261215T021318Z-5zk3zi44/eval_metrics.csv",
+      "tune-20261215T035902Z-jqczc972/grid-20261215T035902Z-gynd21qc/train_metrics.csv",
+      "tune-20261215T035902Z-jqczc972/grid-20261215T035902Z-gynd21qc/eval_metrics.csv",
+      "tune-20261215T052348Z-56__3f80/grid-20261215T052348Z-ka4mjhpi/train_metrics.csv",
+      "tune-20261215T052348Z-56__3f80/grid-20261215T052348Z-ka4mjhpi/eval_metrics.csv",
+      "tune-20261215T083404Z-5f_gkh8a/grid-20261215T083404Z-nsmdhnvm/train_metrics.csv",
+      "tune-20261215T083404Z-5f_gkh8a/grid-20261215T083404Z-nsmdhnvm/eval_metrics.csv"
+    ],
+    "gaps": [],
+    "scope": "Partial coverage. Only available local RL logs with identifiable seeds. Missing runs, unlogged games and historical generator changes cannot be ruled out."
+  },
+  "overlaps": {
+    "6x6": {
+      "train_match": 430,
+      "validation_match": 3,
+      "repeat_layout": 7,
+      "seeds_checked": {
+        "train": 31904,
+        "validation": 100
+      }
+    },
+    "8x8": {
+      "train_match": 0,
+      "validation_match": 0,
+      "repeat_layout": 0,
+      "seeds_checked": {
+        "train": 71664,
+        "validation": 100
+      }
+    },
+    "10x10": {
+      "train_match": 0,
+      "validation_match": 0,
+      "repeat_layout": 0,
+      "seeds_checked": {
+        "train": 40349,
+        "validation": 100
+      }
+    }
+  },
+  "prepare_seconds": 8.847430686990265,
+  "machine": "x86_64",
+  "logical_cpus": 20
+}

@@ -2,6 +2,8 @@
 
 *Yapay Zekâ dersi projesi · Grup 2 · Emir Mutlu, Toprak Gürsoy, Furkan Aydın, Recep Eray Genç, Bertuğ Has*
 
+**Canlı Demo:** https://amiral-batti-agent.streamlit.app
+
 Amaç, gizli filoyu mümkün olduğunca az atışla batırmak. Ajanlar 6×6, 8×8 ve 10×10 tahtalarda aynı oyun
 kurallarıyla çalışır. Açık gözlem atış sonuçlarını ve batan gemileri içerir. Oracle, ilk isabette geminin
 tamamı açıklanan ayrıcalıklı bir deney referansıdır. Matematiksel optimum bilinmiyor.

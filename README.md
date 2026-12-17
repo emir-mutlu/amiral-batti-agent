@@ -2,6 +2,14 @@
 
 *Yapay Zekâ dersi projesi · Grup 2 · Emir Mutlu, Toprak Gürsoy, Furkan Aydın, Recep Eray Genç, Bertuğ Has*
 
+> **Bu depo hakkında:** Beş kişilik bir takım projesidir. Bu depo, takım deposunun
+> ([toprak426/amiral-batti-agent](https://github.com/toprak426/amiral-batti-agent)) tüm commit geçmişiyle
+> birlikte kişisel kopyasıdır. Görev dağılımı [Ekip ve görevler](#ekip-ve-görevler) bölümündedir.
+>
+> **Katkım (Emir Mutlu):** CSP modeli, geri izlemeli çözücü ve MRV sezgisi, Monte Carlo örnekleyici,
+> tam sayım ile örneklemenin karşılaştırılması ve örnek sayısı deneyi, DataGenetics karşılaştırması,
+> arama kuralı denemeleri.
+
 **Canlı Demo:** https://amiral-batti-agent.streamlit.app
 
 Amaç, gizli filoyu mümkün olduğunca az atışla batırmak. Ajanlar 6×6, 8×8 ve 10×10 tahtalarda aynı oyun
